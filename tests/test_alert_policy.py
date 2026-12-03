@@ -91,21 +91,14 @@ def _bare_classifier(monkeypatch):
     return clf, np.zeros((8, 8, 3), dtype="uint8")
 
 
-def test_classifier_skips_clips_stretched_by_a_slow_analyser(monkeypatch):
+def test_classifier_never_pauses_checks_on_a_slow_analyser(monkeypatch):
     clf, frame = _bare_classifier(monkeypatch)
     results = [clf.add_frame(frame, timestamp=i / 15.0) for i in range(32)]      # 15 fps: keeps up
-    assert any(results) and not clf.behind and clf.skipped_slow == 0
-
-    clf, frame = _bare_classifier(monkeypatch)
-    results = [clf.add_frame(frame, timestamp=i * 0.5) for i in range(32)]       # 2 fps: far behind
-    assert not any(results) and clf.behind and clf.skipped_slow >= 1
-
-    clf, frame = _bare_classifier(monkeypatch)
-    results = [clf.add_frame(frame, timestamp=i / 15.0) for i in range(16)]
-    results += [clf.add_frame(frame, timestamp=1.07 + (i + 1) * 0.5) for i in range(16)]
-    assert clf.behind                                                              # then catches up:
-    results = [clf.add_frame(frame, timestamp=20 + i / 15.0) for i in range(16)]
     assert any(results) and not clf.behind
+
+    clf, frame = _bare_classifier(monkeypatch)
+    results = [clf.add_frame(frame, timestamp=i * 0.5) for i in range(32)]      # 2 fps: far behind
+    assert any(results) and not clf.behind and clf.skipped_slow == 0            # still checked, never paused
 
 
 def test_classifier_without_timestamps_behaves_as_before(monkeypatch):

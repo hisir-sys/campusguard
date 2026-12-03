@@ -493,11 +493,8 @@ class VideoClassifier:
         self.frame_count += 1
         if len(self.frames) < self.span or self.frame_count % self.INFERENCE_STRIDE:
             return None
-        first, last = self.frame_times[0], self.frame_times[-1]
-        if first == first and last == last and last - first > self.MAX_CLIP_SECONDS:
-            self.skipped_slow += 1
-            self.behind = True
-            return None
+        # Checks always run. Earlier versions paused them when the clip was stretched in time (busy PC);
+        # that left fights unwatched, so the guard is gone.
         self.behind = False
         return self._classify_clip(self.frames)
 
@@ -560,9 +557,6 @@ class VideoClassifier:
             if len(self.frames) < self.span:
                 return
             clip, times, token = list(self.frames), list(self.frame_times), self._token
-        if times[-1] - times[0] > self.MAX_CLIP_SECONDS:
-            self.skipped_slow += 1
-            return
         started = time.perf_counter()
         result = self._classify_clip(clip)
         if token != self._token:                 # camera was reset while this ran
@@ -600,7 +594,7 @@ class VideoClassifier:
         if now >= self._next_coverage:
             self._next_coverage = now + 1.0
             self.coverage_now = self.coverage()
-            self.behind = self.coverage_now < 0.9
+            self.behind = False                   # coverage is logged, never used to stop checks
 
     def buffer_frame(self, frame: np.ndarray, timestamp: float | None = None) -> None:
         """Feed a frame the heavy analysis skipped. Cheap: no detector, no model."""

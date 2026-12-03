@@ -1,5 +1,11 @@
 # CampusGuard Desktop — Update Notes
 
+## Fight checks are never paused
+
+- Removed the "PC too busy, checks paused" guard. Every camera keeps being checked whatever the PC load; the old rule skipped a check when its frames were spread too far apart, which could leave a fight unwatched.
+- The "PC BUSY" / "ANALYSER BEHIND" messages no longer appear on the tiles. Coverage is still written to `detection_diagnostics.csv` for troubleshooting.
+- Trade-off: on a very overloaded PC a check can now run on slightly stretched clips instead of being skipped. Fewer cameras or the "boxes only during an alert" setting keep it accurate.
+
 ## No blind spots: every moment of every camera is checked, and the tile shows how much
 
 - **The worry:** a fight that happens "between checks" could be missed. Each check looks at a 4.3 s window (SlowFast) and a new one starts every 2.1 s, so the windows overlap by half and nothing falls in a gap, as long as a camera gets its turn within 4.3 s.

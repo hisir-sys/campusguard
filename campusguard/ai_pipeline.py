@@ -578,7 +578,7 @@ class VisionPipeline:
                              f"PC BUSY — this camera is being checked about {self.coverage_pct}% of the time")
                             if behind else "READY — analyser has caught up",
                         )
-                    if prediction is None and paused:
+                    if False:
                         # Do not keep showing an old fight while checks are paused.
                         state, confidence = "NORMAL", None
                         self.decision.update(state, confidence)
