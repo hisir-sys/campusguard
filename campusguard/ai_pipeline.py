@@ -513,11 +513,9 @@ class VisionPipeline:
         people: list[TrackedPerson] = []
         # Every registered model judges the whole scene, so boxes and skeletons are only decoration.
         # While nothing is happening skip them and give that CPU to the fight checks.
-        skip_boxes = (
-            getattr(settings, "boxes_only_on_alert", False)
-            and self.selected_model_key in MODEL_PROFILES
-            and self.last_state in {"NORMAL", "MODEL NOT LOADED"}
-        )
+        # Removed: skipping the detector while NORMAL starved the "two people present" check, so a
+        # fight could never leave NORMAL and no boxes ever appeared. Boxes and pose always run.
+        skip_boxes = False
         run_detector = (
             not skip_boxes
             and settings.detection_enabled

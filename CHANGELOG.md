@@ -1,5 +1,11 @@
 # CampusGuard Desktop — Update Notes
 
+## Fix: fights stayed green and no boxes (caused by the "boxes only during an alert" setting)
+
+- **Symptom:** tiles showed 91%, 86% but stayed green, no alert, and no boxes, skeletons or pose.
+- **Cause:** the "Draw people boxes only during an alert" setting (added in the previous update, on by default) switched the people detector off while a camera was NORMAL. The "a fight needs two people" check then saw zero people, turned every fight back to NORMAL, and the camera never left NORMAL, so the detector never came back on.
+- **Fix:** the setting is retired. The people detector, tracking and pose always run again, and a regression test guards it.
+
 ## Fight checks are never paused
 
 - Removed the "PC too busy, checks paused" guard. Every camera keeps being checked whatever the PC load; the old rule skipped a check when its frames were spread too far apart, which could leave a fight unwatched.

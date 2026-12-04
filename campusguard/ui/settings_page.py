@@ -192,7 +192,6 @@ class SettingsPage(QWidget):
         form.addRow("Person detection", self.detection_toggle)
         form.addRow("Tracking", self.tracking_toggle)
         form.addRow("Pose overlay", self.pose_toggle)
-        form.addRow("Save CPU", self.boxes_alert_toggle)
         form.addRow("Alert cooldown", self.cooldown_input)
         form.addRow("Camera reconnect", self.reconnect_toggle)
         form.addRow("Compute device", self.device_input)

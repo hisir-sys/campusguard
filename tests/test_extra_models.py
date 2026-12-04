@@ -171,3 +171,19 @@ class CoverageSchedulingTests(unittest.TestCase):
         self.assertAlmostEqual(c.coverage(), 40 / 60, places=3)
         c._windows = [(0.0, 60.0)]
         self.assertAlmostEqual(c.coverage(), 1.0, places=3)
+
+
+class DetectorAlwaysRunsTests(unittest.TestCase):
+    def test_people_detector_runs_even_with_the_retired_boxes_only_setting(self):
+        """Regression: skipping the detector while NORMAL meant the 'two people present' check saw zero
+        people, so a fight stayed green and no boxes ever appeared."""
+        import campusguard.ai_pipeline as ap
+        from campusguard.settings import AppSettings
+        settings = AppSettings.from_dict({"violence_model": "slowfast", "boxes_only_on_alert": True})
+        pipeline = ap.VisionPipeline(settings, lambda *a: None)
+        calls = []
+        pipeline.detector = object()
+        pipeline._detect_people = lambda *a, **k: calls.append(1) or []
+        frame = np.zeros((120, 160, 3), dtype=np.uint8)
+        pipeline.process(frame, settings, True, True, True)
+        self.assertTrue(calls, "detector was skipped")
