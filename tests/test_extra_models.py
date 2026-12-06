@@ -195,3 +195,33 @@ class CaptureFeedTests(unittest.TestCase):
         settle(classifier)
         self.assertTrue(seen and all(n == 16 for n in seen), "no check ran on the captured frames")
         self.assertEqual(len(classifier.frames), 16)
+
+
+class PerCameraModelTests(unittest.TestCase):
+    def _make(self, path, private):
+        return VideoClassifier(MODEL_PROFILES["r2plus1d"], str(path), torch.device("cpu"), 0.65, lambda *_: None, private=private)
+
+    def test_private_cameras_get_their_own_model_and_thread(self):
+        from campusguard.model_registry import VideoClassifier as V
+        model = V._build_architecture("r2plus1d")
+        state = {"backbone." + k: v for k, v in model.state_dict().items()}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "m.pth"
+            torch.save(state, path)
+            shared_a, shared_b = self._make(path, False), self._make(path, False)
+            own_a, own_b = self._make(path, True), self._make(path, True)
+            self.assertIs(shared_a.model, shared_b.model)               # shared: one copy
+            self.assertIsNot(own_a.model, own_b.model)                   # private: separate copies
+            self.assertIsNot(own_a.model, shared_a.model)
+            self.assertIsNot(own_a._own_worker, own_b._own_worker)
+            own_a.externally_fed = True
+            seen = []
+            own_a._classify_clip = lambda clip: seen.append(len(clip)) or ("FIGHT DETECTED", 0.9)
+            for i in range(40):
+                own_a.buffer_frame(frames(1)[0], timestamp=i / 15.0)
+            settle(own_a)
+            self.assertTrue(seen and seen[0] == 16)
+
+    def test_setting_round_trips(self):
+        self.assertTrue(AppSettings.from_dict({"per_camera_model": True}).per_camera_model)
+        self.assertTrue(AppSettings.from_dict({}).per_camera_model)   # on by default while we compare

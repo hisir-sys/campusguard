@@ -155,8 +155,8 @@ class SettingsPage(QWidget):
 
         self.pose_toggle = QCheckBox("Run pose estimation and draw skeleton")
         self.pose_toggle.setChecked(settings.pose_enabled)
-        self.boxes_alert_toggle = QCheckBox("Draw people boxes only during an alert (frees CPU for fight checks)")
-        self.boxes_alert_toggle.setChecked(settings.boxes_only_on_alert)
+        self.per_camera_toggle = QCheckBox("Give every camera its own fight model and checking thread (about 130 MB each)")
+        self.per_camera_toggle.setChecked(settings.per_camera_model)
 
         self.cooldown_input = QSpinBox()
         self.cooldown_input.setRange(0, 3600)
@@ -192,6 +192,7 @@ class SettingsPage(QWidget):
         form.addRow("Person detection", self.detection_toggle)
         form.addRow("Tracking", self.tracking_toggle)
         form.addRow("Pose overlay", self.pose_toggle)
+        form.addRow("Model sharing", self.per_camera_toggle)
         form.addRow("Alert cooldown", self.cooldown_input)
         form.addRow("Camera reconnect", self.reconnect_toggle)
         form.addRow("Compute device", self.device_input)
@@ -821,7 +822,7 @@ class SettingsPage(QWidget):
             self.detection_toggle.setChecked(defaults.detection_enabled)
             self.tracking_toggle.setChecked(defaults.tracking_enabled)
             self.pose_toggle.setChecked(defaults.pose_enabled)
-            self.boxes_alert_toggle.setChecked(defaults.boxes_only_on_alert)
+            self.per_camera_toggle.setChecked(defaults.per_camera_model)
             self.cooldown_input.setValue(defaults.alert_cooldown_seconds)
             self.reconnect_toggle.setChecked(defaults.auto_reconnect)
             self.device_input.setCurrentIndex(max(0, self.device_input.findData(defaults.device)))
@@ -849,7 +850,7 @@ class SettingsPage(QWidget):
             detection_enabled=self.detection_toggle.isChecked(),
             tracking_enabled=self.tracking_toggle.isChecked(),
             pose_enabled=self.pose_toggle.isChecked(),
-            boxes_only_on_alert=self.boxes_alert_toggle.isChecked(),
+            per_camera_model=self.per_camera_toggle.isChecked(),
             alert_cooldown_seconds=self.cooldown_input.value(),
             auto_reconnect=self.reconnect_toggle.isChecked(),
             theme=str(self.theme_input.currentData()),

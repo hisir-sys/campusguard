@@ -93,11 +93,13 @@ class _InferenceWorker:
     _instance: "_InferenceWorker | None" = None
     _guard = threading.Lock()
 
-    def __init__(self) -> None:
+    def __init__(self, owner: "VideoClassifier | None" = None) -> None:
         self.cond = threading.Condition()
         self.wanting: set = set()
-        # Several checks can run at once on a many-core PC. Each check uses about 2 cores.
-        workers = max(1, min(4, (os.cpu_count() or 2) // 2))
+        # A shared worker pool can run several checks at once on a many-core PC (about 2 cores each).
+        # A private worker belongs to one camera: one thread, which stops when the camera's classifier is gone.
+        self._owner = weakref.ref(owner) if owner is not None else None
+        workers = 1 if owner is not None else max(1, min(4, (os.cpu_count() or 2) // 2))
         self.worker_count = workers
         for index in range(workers):
             threading.Thread(target=self._run, name=f"fight-model-worker-{index}", daemon=True).start()
@@ -118,7 +120,9 @@ class _InferenceWorker:
         while True:
             with self.cond:
                 while not self.wanting:
-                    self.cond.wait()
+                    self.cond.wait(timeout=2.0 if self._owner is not None else None)
+                    if self._owner is not None and self._owner() is None:
+                        return                      # the camera's classifier was released
                 chosen = min(
                     self.wanting,
                     key=lambda c: (c._covered_end if c._covered_end is not None else float("-inf"), c._want_since),
@@ -151,7 +155,12 @@ class VideoClassifier:
         threshold: float,
         status: Status,
         fight_class_override: int | None = None,
+        private: bool = False,
     ) -> None:
+        # private=True: this camera gets its own copy of the network and its own checking thread,
+        # instead of sharing one model and a small pool of workers with every other camera.
+        self.private = private
+        self._own_worker = _InferenceWorker(owner=self) if private else None
         self.profile, self.path, self.device = profile, path, device
         self.adapter = get_model_input_adapter(profile.key)
         # Clip geometry comes from the model's own adapter. The old model keeps its legacy values
@@ -194,6 +203,9 @@ class VideoClassifier:
         self.last_probability = 0.0
         self.last_state = "MODEL NOT LOADED"
         self._load()
+
+    def _submit_check(self) -> None:
+        (self._own_worker or _InferenceWorker.get()).request(self)
 
     @property
     def ready(self) -> bool:
@@ -250,6 +262,9 @@ class VideoClassifier:
             str(self.device),
             modified_ns,
         )
+        if self.private:
+            self._load_uncached(path)             # never reuse another camera's copy
+            return
         with MODEL_CACHE_LOCK:
             cached = _SHARED_VIDEO_MODELS.get(cache_key)
             cached_model = cached[0]() if cached is not None else None
@@ -491,7 +506,7 @@ class VideoClassifier:
                 self._pending = True
                 self._want_since = time.monotonic()
                 self.since_check = 0
-                _InferenceWorker.get().request(self)
+                self._submit_check()
             self._update_coverage()
             return self._take_result()
         # Keep frames in their original BGR form. The model adapter owns
@@ -616,7 +631,7 @@ class VideoClassifier:
                 self._pending = True
                 self._want_since = time.monotonic()
                 self.since_check = 0
-                _InferenceWorker.get().request(self)
+                self._submit_check()
 
     def classify_clip(self, frames: list[np.ndarray]) -> tuple[str, float]:
         """Classify one temporal ROI clip for person-specific attribution."""

@@ -351,6 +351,7 @@ class VisionPipeline:
             or normalized.slowfast_model_path != self.settings.slowfast_model_path
             or normalized.r2plus1d_model_path != self.settings.r2plus1d_model_path
             or normalized.device != self.settings.device
+            or normalized.per_camera_model != self.settings.per_camera_model
         )
         selection_changed = normalized.violence_model != self.settings.violence_model
 
@@ -429,7 +430,10 @@ class VisionPipeline:
             self.device,
             settings.confidence_threshold,
             self.status,
+            private=bool(getattr(settings, "per_camera_model", False)),
         )
+        if getattr(self, "clip_fed_by_capture", False):
+            self.classifiers[selected_key].externally_fed = True
         # The classifier reports under its own profile key; the dashboard's engine
         # status reads the "fight" component, so publish the real outcome there.
         # (It used to publish an informational line that never counted as READY,

@@ -1,5 +1,12 @@
 # CampusGuard Desktop — Update Notes
 
+## Every camera can have its own fight model (Settings → Model sharing)
+
+- New setting **"Give every camera its own fight model and checking thread"**, on by default for this round of testing. Each camera loads its own copy of the model (about 130 MB each for R(2+1)D) and runs its own checks on its own thread, so cameras no longer wait in a shared line. With the setting off, cameras share one model and a small pool of workers as before.
+- Together with the 9-second rule (80% on one check, or two fight checks within 9 s) you can now compare both ways on the same 10 cameras.
+- Fix: switching the detection model while the app runs no longer double-feeds the clip buffer.
+- Memory: 10 cameras use about 1.3 GB for models in this mode; 40 to 60 cameras would need 5 to 8 GB, so switch it off for the school deployment unless the PC has plenty of memory.
+
 ## Alerts judged over 9 seconds, and 80% is a fight
 
 - **80% or more on any single check is a fight** and raises the alert straight away (it was 92%).

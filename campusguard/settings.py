@@ -54,6 +54,7 @@ class AppSettings:
     tracking_enabled: bool = True
     pose_enabled: bool = True
     boxes_only_on_alert: bool = False   # retired, no longer used
+    per_camera_model: bool = True       # True: each camera has its own copy of the fight model and its own checking thread
     alert_cooldown_seconds: int = 45
     auto_reconnect: bool = True
     theme: str = "dark"
@@ -121,6 +122,7 @@ class AppSettings:
             tracking_enabled=bool(candidate.tracking_enabled),
             pose_enabled=bool(candidate.pose_enabled),
             boxes_only_on_alert=bool(candidate.boxes_only_on_alert),
+            per_camera_model=bool(candidate.per_camera_model),
             alert_cooldown_seconds=max(0, int(candidate.alert_cooldown_seconds)),
             auto_reconnect=bool(candidate.auto_reconnect),
             theme=candidate.theme if candidate.theme in {"dark", "light"} else "dark",
