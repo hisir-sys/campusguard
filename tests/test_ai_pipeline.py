@@ -19,7 +19,7 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(severity_for(0.95), "CRITICAL")
 
     def test_three_models_are_registered(self):
-        self.assertEqual(set(MODEL_PROFILES), {"fdsc_mc3", "slowfast", "r2plus1d"})
+        self.assertEqual(set(MODEL_PROFILES), {"fdsc_mc3", "r2plus1d"})
         self.assertEqual(set(MODEL_INPUT_ADAPTERS), {"fdsc_mc3", "slowfast", "r2plus1d"})
         self.assertEqual(MODEL_PROFILES["fdsc_mc3"].name, "Spontim 1.0")
         from campusguard.settings import VIOLENCE_MODEL_KEYS
@@ -97,7 +97,7 @@ class DecisionTests(unittest.TestCase):
         decision = FightDecision(0.65)
         for _ in range(5):
             self.assertIsNone(decision.update("NORMAL", 0.1))
-            self.assertIsNone(decision.update("FIGHT DETECTED", 0.97))
+            self.assertIsNone(decision.update("FIGHT DETECTED", 0.85))
         self.assertFalse(decision.event_latched)
 
     def test_normal_resets_event_latch(self):
@@ -141,3 +141,15 @@ class DecisionGapTests(unittest.TestCase):
         decision.update("POSSIBLE ALTERCATION", 0.55)
         decision.update("POSSIBLE ALTERCATION", 0.55)
         self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
+
+
+class StrongCheckTests(unittest.TestCase):
+    def test_one_very_confident_check_raises_the_alert(self):
+        decision = FightDecision(0.65)
+        event = decision.update("FIGHT DETECTED", 0.96)
+        self.assertIsNotNone(event)
+        self.assertEqual(event[0], "FIGHT DETECTED")
+
+    def test_one_ordinary_check_still_needs_a_second(self):
+        decision = FightDecision(0.65)
+        self.assertIsNone(decision.update("FIGHT DETECTED", 0.80))

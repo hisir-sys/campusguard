@@ -1,5 +1,12 @@
 # CampusGuard Desktop — Update Notes
 
+## SlowFast removed; many more cameras alert with R(2+1)D
+
+- **SlowFast (stella3) is removed from the app** and its model file is gone from the install. A saved setting that still says SlowFast moves to R(2+1)D automatically.
+- **Why only 1 or 2 of 10 cameras alerted:** every camera's check waited in one line for one model run, and the checks were also locked to one at a time, so each camera was checked only every several seconds and an alert needed two checks in a row.
+- **Checks now run side by side** (up to 4 at once, depending on the PC's cores).
+- **One very confident check (92% or more) now raises the alert by itself.** Checks between 65% and 92% still need a second one. Trade-off: a single wrong 92%+ check can now cause a false alarm; if that happens, raise `STRONG_SINGLE_CHECK`.
+
 ## SlowFast now alerts on a busy PC (same 10-camera test, R(2+1)D alerted but SlowFast never did)
 
 - **Found from your screen recordings:** with R(2+1)D selected most cameras turned red during the boxing clip; with SlowFast selected all 10 stayed green for the whole recording, even on clear fighting.

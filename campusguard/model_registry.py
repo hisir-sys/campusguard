@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import sys
 from typing import Callable
 import weakref
@@ -95,7 +96,11 @@ class _InferenceWorker:
     def __init__(self) -> None:
         self.cond = threading.Condition()
         self.wanting: set = set()
-        threading.Thread(target=self._run, name="fight-model-worker", daemon=True).start()
+        # Several checks can run at once on a many-core PC. Each check uses about 2 cores.
+        workers = max(1, min(4, (os.cpu_count() or 2) // 2))
+        self.worker_count = workers
+        for index in range(workers):
+            threading.Thread(target=self._run, name=f"fight-model-worker-{index}", daemon=True).start()
 
     @classmethod
     def get(cls) -> "_InferenceWorker":
@@ -424,8 +429,13 @@ class VideoClassifier:
         with torch.inference_mode():
             # A shared model is read-only, but a lock avoids simultaneous
             # forwards from many camera threads overwhelming accelerator memory.
-            with model_inference_lock(self.model):
+            if self.device.type == "cpu":
+                # A forward pass only reads the shared weights, so CPU checks for different cameras
+                # may run side by side. (A lock still protects a GPU's memory.)
                 logits = self.model(tensor)
+            else:
+                with model_inference_lock(self.model):
+                    logits = self.model(tensor)
             if isinstance(logits, (tuple, list)):
                 logits = logits[0]
             probabilities = torch.softmax(logits, dim=1)[0].detach().cpu().numpy()

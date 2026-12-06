@@ -42,7 +42,9 @@ def _seconds(value: Any, default: float, low: float, high: float) -> float:
 
 START_PAGES = ("dashboard", "cameras", "incidents", "alerts")
 # Keep in step with MODEL_PROFILES (a test checks this); not imported here so settings stay light.
-VIOLENCE_MODEL_KEYS = ("fdsc_mc3", "slowfast", "r2plus1d")
+VIOLENCE_MODEL_KEYS = ("fdsc_mc3", "r2plus1d")
+# Models removed from the app. A saved setting that still names one moves to its replacement.
+RETIRED_VIOLENCE_MODELS = {"slowfast": "r2plus1d"}
 
 
 @dataclass(frozen=True)
@@ -128,7 +130,7 @@ class AppSettings:
             slowfast_model_path=str(candidate.slowfast_model_path),
             r2plus1d_model_path=str(candidate.r2plus1d_model_path),
             # Any of the registered detection models; anything else falls back to the default.
-            violence_model=candidate.violence_model if candidate.violence_model in VIOLENCE_MODEL_KEYS else "fdsc_mc3",
+            violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS else "fdsc_mc3")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
             device=candidate.device if candidate.device in {"auto", "cpu", "cuda"} else "auto",
             fight_positive_class=0 if int(candidate.fight_positive_class) == 0 else 1,
             connection_mode=candidate.connection_mode if candidate.connection_mode in {"local", "server"} else "local",

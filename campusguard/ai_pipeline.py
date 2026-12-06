@@ -234,6 +234,9 @@ class FightDecision:
     # Use the same configured confidence threshold as the visible state.
     # Do not silently require a second, higher persistence threshold.
     MIN_TRIGGER_CONFIDENCE = 0.0
+    # With 10 busy cameras each one is checked only every few seconds, so waiting for two checks in a
+    # row can take 20 s of fighting. One very confident check is enough on its own.
+    STRONG_SINGLE_CHECK = 0.92
 
     def __init__(self, threshold: float, confirm_predictions: int | None = None) -> None:
         self.threshold = threshold
@@ -301,12 +304,14 @@ class FightDecision:
                 self.peak_confidence = observed
                 return "UPDATE", observed, "HIGH"
             return None
-        if len(self.states) < self.confirm:
-            return None
-        if not all(item == "FIGHT DETECTED" for item in self.states):
-            return None
+        strong = float(confidence) >= self.STRONG_SINGLE_CHECK
+        if not strong:
+            if len(self.states) < self.confirm:
+                return None
+            if not all(item == "FIGHT DETECTED" for item in self.states):
+                return None
 
-        rolling_confidence = float(np.mean(self.confidences))
+        rolling_confidence = float(confidence) if strong else float(np.mean(self.confidences))
         required_confidence = max(
             float(self.threshold),
             self.MIN_TRIGGER_CONFIDENCE,

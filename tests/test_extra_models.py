@@ -33,12 +33,14 @@ def frames(count: int, height: int = 90, width: int = 160) -> list[np.ndarray]:
 
 class ExtraModelTests(unittest.TestCase):
     def test_settings_accept_each_model_and_reject_unknown(self):
-        for key in ("fdsc_mc3", "slowfast", "r2plus1d"):
+        for key in ("fdsc_mc3", "r2plus1d"):
             self.assertEqual(AppSettings.from_dict({"violence_model": key}).violence_model, key)
+        # SlowFast was removed; a saved setting that still names it moves to R(2+1)D
+        self.assertEqual(AppSettings.from_dict({"violence_model": "slowfast"}).violence_model, "r2plus1d")
         self.assertEqual(AppSettings.from_dict({"violence_model": "nope"}).violence_model, "fdsc_mc3")
 
     def test_fight_is_class_one_for_the_new_models(self):
-        for key in ("slowfast", "r2plus1d"):
+        for key in ("r2plus1d",):
             profile = MODEL_PROFILES[key]
             self.assertEqual(profile.class_labels, ("noFight", "fight"))
             self.assertEqual(profile.fight_class, 1)
@@ -82,21 +84,6 @@ class ExtraModelTests(unittest.TestCase):
             result = classifier.add_frame(frame, timestamp=i / 15) or result
         settle(classifier)
         result = classifier.add_frame(frames(1)[0], timestamp=17 / 15) or result
-        self.assertIsNotNone(result)
-        self.assertTrue(0.0 <= result[1] <= 1.0)
-
-    @unittest.skipUnless(HAS_PYTORCHVIDEO, "pytorchvideo is not installed")
-    def test_slowfast_loads_and_predicts(self):
-        from campusguard.model_registry import VideoClassifier as V
-        model = V._build_architecture("slowfast")
-        state = {"backbone." + k: v for k, v in model.state_dict().items()}
-        classifier = self._classifier("slowfast", state)
-        self.assertAlmostEqual(classifier.MAX_CLIP_SECONDS, 6.4, places=1)
-        result = None
-        for i, frame in enumerate(frames(64)):
-            result = classifier.add_frame(frame, timestamp=i / 15) or result
-        settle(classifier)
-        result = classifier.add_frame(frames(1)[0], timestamp=65 / 15) or result
         self.assertIsNotNone(result)
         self.assertTrue(0.0 <= result[1] <= 1.0)
 
@@ -179,7 +166,7 @@ class DetectorAlwaysRunsTests(unittest.TestCase):
         people, so a fight stayed green and no boxes ever appeared."""
         import campusguard.ai_pipeline as ap
         from campusguard.settings import AppSettings
-        settings = AppSettings.from_dict({"violence_model": "slowfast", "boxes_only_on_alert": True})
+        settings = AppSettings.from_dict({"violence_model": "r2plus1d", "boxes_only_on_alert": True})
         pipeline = ap.VisionPipeline(settings, lambda *a: None)
         calls = []
         pipeline.detector = object()
