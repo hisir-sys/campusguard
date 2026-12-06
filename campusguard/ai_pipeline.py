@@ -393,6 +393,21 @@ class VisionPipeline:
         info.update(state=self.last_state, behind=self.analyser_behind, process_fps=round(self.last_process_fps, 1))
         return info
 
+    def attach_clip_feed(self, mailbox) -> None:
+        """Feed the fight model's clip buffer from the capture thread (every frame, none dropped)."""
+        self.clip_fed_by_capture = True
+        self.feed_enabled = True
+        for classifier in self.classifiers.values():
+            classifier.externally_fed = True
+
+        def feed(frame: np.ndarray) -> None:
+            if self.feed_enabled:
+                model = self._selected_model(self.selected_model_key)
+                if model is not None and model.ready:
+                    model.buffer_frame(frame, timestamp=perf_counter())
+
+        mailbox.tap = feed
+
     def observe_frame(self, frame: np.ndarray) -> None:
         """Hand over a frame the analysis stride skipped, so the fight model's clip stays evenly spaced
         even when this PC analyses only some of the camera's frames."""

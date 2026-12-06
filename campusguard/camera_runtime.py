@@ -172,8 +172,18 @@ class LatestFrameMailbox:
         self._sequence = 0
         self._frame = None
         self._closed = False
+        # Optional callback that sees EVERY frame, in the capture thread, before the one-slot mailbox
+        # can overwrite it. Used to keep the fight model's clip buffer complete while the analysis
+        # thread is busy (a busy PC drops frames here, and SlowFast needs 4.3 s without a hole).
+        self.tap = None
 
     def publish(self, frame) -> None:
+        tap = self.tap
+        if tap is not None:
+            try:
+                tap(frame)
+            except Exception:
+                pass
         with self._condition:
             if self._closed:
                 return
@@ -546,6 +556,8 @@ class FrameAnalysisThread(QThread):
         except Exception as error:
             self.model_status.emit("engine", f"AI engine unavailable — {error}")
             pipeline = None
+        if pipeline is not None and hasattr(pipeline, "attach_clip_feed"):
+            pipeline.attach_clip_feed(self.mailbox)
 
         while not self.isInterruptionRequested():
             sequence, frame = self.mailbox.wait_after(latest_sequence)
@@ -556,6 +568,8 @@ class FrameAnalysisThread(QThread):
             latest_sequence = sequence
             received_frames += 1
             settings, camera_ai_enabled = self.options.snapshot()
+            if pipeline is not None:
+                pipeline.feed_enabled = bool(camera_ai_enabled)
             now = time.monotonic()
             if now >= next_diagnostics and pipeline is not None:
                 window = now - (next_diagnostics - 15.0)
@@ -658,7 +672,7 @@ class FrameAnalysisThread(QThread):
                     state = last_state
                     confidence = last_confidence
                     event = None
-                    if camera_ai_enabled and hasattr(pipeline, "observe_frame"):
+                    if camera_ai_enabled and hasattr(pipeline, "observe_frame") and not getattr(pipeline, "clip_fed_by_capture", False):
                         pipeline.observe_frame(analysis_frame_for())
                     if want_preview:
                         processed = pipeline.render_cached(

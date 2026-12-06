@@ -187,3 +187,24 @@ class DetectorAlwaysRunsTests(unittest.TestCase):
         frame = np.zeros((120, 160, 3), dtype=np.uint8)
         pipeline.process(frame, settings, True, True, True)
         self.assertTrue(calls, "detector was skipped")
+
+
+class CaptureFeedTests(unittest.TestCase):
+    def test_clip_buffer_stays_full_while_the_analysis_thread_is_stalled(self):
+        """Regression: SlowFast never saw fights on a busy 10-camera PC because the analysis thread stalled
+        for over a second, the mailbox dropped the frames in between, and the buffer was cleared each time."""
+        from campusguard.model_registry import VideoClassifier as V
+        model = V._build_architecture("r2plus1d")
+        state = {"backbone." + k: v for k, v in model.state_dict().items()}
+        classifier = ExtraModelTests._classifier(ExtraModelTests(), "r2plus1d", state)
+        classifier.externally_fed = True
+        seen = []
+        classifier._classify_clip = lambda clip: seen.append(len(clip)) or ("FIGHT DETECTED", 0.9)
+        frame = frames(1)[0]
+        for i in range(150):                              # 5 s of 30 fps video from the capture thread
+            classifier.buffer_frame(frame, timestamp=i / 30.0)
+        # the analysis thread was stalled the whole time, then calls once
+        classifier.add_frame(frame, timestamp=5.0)
+        settle(classifier)
+        self.assertTrue(seen and all(n == 16 for n in seen), "no check ran on the captured frames")
+        self.assertEqual(len(classifier.frames), 16)

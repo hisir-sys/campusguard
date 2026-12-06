@@ -156,6 +156,7 @@ class VideoClassifier:
         self._last_grid_time: float | None = None
         self.since_check = 0
         self._token = 0
+        self.externally_fed = False           # True: the camera's capture thread supplies every frame
         self._pending = False                 # a check is requested or running
         self._want_since = 0.0
         self._covered_end: float | None = None
@@ -474,7 +475,8 @@ class VideoClassifier:
         if self.model is None or self.fight_class is None:
             return None
         if self.grid_interval is not None:
-            self._append_on_grid(frame, timestamp)
+            if not self.externally_fed:
+                self._append_on_grid(frame, timestamp)
             if len(self.frames) >= self.span and self.since_check >= self.INFERENCE_STRIDE and not self._pending:
                 self._pending = True
                 self._want_since = time.monotonic()
@@ -498,7 +500,7 @@ class VideoClassifier:
         self.behind = False
         return self._classify_clip(self.frames)
 
-    GAP_RESET_SECONDS = 1.0
+    GAP_RESET_SECONDS = 2.0
 
     @property
     def paused(self) -> bool:

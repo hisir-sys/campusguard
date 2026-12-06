@@ -1,5 +1,11 @@
 # CampusGuard Desktop — Update Notes
 
+## SlowFast now alerts on a busy PC (same 10-camera test, R(2+1)D alerted but SlowFast never did)
+
+- **Found from your screen recordings:** with R(2+1)D selected most cameras turned red during the boxing clip; with SlowFast selected all 10 stayed green for the whole recording, even on clear fighting.
+- **Cause:** SlowFast needs 4.3 s of unbroken video, R(2+1)D only about 1 s. On a busy PC the analysis thread stalled for more than a second at a time, the one-slot frame mailbox threw away the frames in between, and the clip buffer was cleared at every hole, so SlowFast's buffer never filled.
+- **Fix:** the clip buffer is now fed by each camera's capture thread, which sees every frame and never waits for the AI, so a busy analysis thread no longer leaves holes. The "stall resets the clip" limit is also raised from 1 s to 2 s.
+
 ## More fights raise an alert
 
 - **Seen in a 10-camera test:** boxes and the red FIGHT DETECTED state work again, but on most tiles showing the fight no alert was raised.
