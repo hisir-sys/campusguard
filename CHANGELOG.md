@@ -1,5 +1,12 @@
 # CampusGuard Desktop — Update Notes
 
+## Alerts judged over 9 seconds, and 80% is a fight
+
+- **80% or more on any single check is a fight** and raises the alert straight away (it was 92%).
+- **Between the fight threshold (default 65%) and 80%**, two such checks inside 9 seconds raise the alert. A calm or "possible" check in between no longer cancels the first one; only the 9-second window matters, so it does not matter how often a busy camera happens to be checked.
+- **The tile keeps showing FIGHT DETECTED for 9 seconds** after the last fight check instead of flicking back to green on the next calm-looking check.
+- Trade-off: a single wrong 80%+ check now causes a false alarm. If that happens in testing, raise `FightDecision.STRONG_SINGLE_CHECK`.
+
 ## SlowFast removed; many more cameras alert with R(2+1)D
 
 - **SlowFast (stella3) is removed from the app** and its model file is gone from the install. A saved setting that still says SlowFast moves to R(2+1)D automatically.

@@ -8,6 +8,7 @@ import os
 import sys
 import weakref
 from pathlib import Path
+import time
 from time import perf_counter
 from typing import Callable
 
@@ -219,109 +220,81 @@ def combinations(items: list[TrackedPerson]):
 
 
 class FightDecision:
-    """Turn noisy temporal predictions into one stable, high-confidence event.
+    """Turn the fight model's checks into one stable alert, judged over TIME, not over a count of checks.
 
-    Persistent incidents require several consecutive FIGHT predictions with a
-    strong rolling confidence average. POSSIBLE ALTERCATION remains a visual
-    state but does not create a persistent incident.
+    * One check at STRONG_SINGLE_CHECK (80%) or more is a fight on its own.
+    * Otherwise two checks at or above the threshold inside CONFIRM_WINDOW_SECONDS (9 s) are a fight,
+      whatever else the camera scored in between (a "possible" or calm check does not erase the first).
+    With ten busy cameras each camera is checked only every few seconds, so counting "consecutive"
+    checks made alerts rare; the time window does not care how often a camera happens to be checked.
     """
 
     NORMAL_RELEASE_PREDICTIONS = 6
-    # One noisy spike (someone fixing their hair, waving, stretching) must not raise
-    # an incident, so two consecutive qualifying predictions (~0.5 s apart) are
-    # needed. Later temporal-window updates are not waited for.
     TRIGGER_PREDICTIONS = 2
-    # Use the same configured confidence threshold as the visible state.
-    # Do not silently require a second, higher persistence threshold.
     MIN_TRIGGER_CONFIDENCE = 0.0
-    # With 10 busy cameras each one is checked only every few seconds, so waiting for two checks in a
-    # row can take 20 s of fighting. One very confident check is enough on its own.
-    STRONG_SINGLE_CHECK = 0.92
+    STRONG_SINGLE_CHECK = 0.80
+    CONFIRM_WINDOW_SECONDS = 9.0
 
     def __init__(self, threshold: float, confirm_predictions: int | None = None) -> None:
         self.threshold = threshold
         self.confirm = max(2, int(confirm_predictions or self.TRIGGER_PREDICTIONS))
-        self.states: deque[str] = deque(maxlen=self.confirm)
-        self.confidences: deque[float] = deque(maxlen=self.confirm)
+        self.clock = time.monotonic
+        self.hits: deque[tuple[float, float]] = deque()      # (time, confidence) of fight checks
         self.event_latched = False
         self.normal_release_count = 0
-        self.possible_run = 0
         self.peak_confidence: float | None = None
 
     def set_confirm_predictions(self, count: int) -> None:
-        count = max(2, int(count))
-        if count != self.confirm:
-            self.confirm = count
-            self.states = deque(maxlen=count)
-            self.confidences = deque(maxlen=count)
+        self.confirm = max(2, int(count))
 
     def reset(self) -> None:
-        self.states.clear()
-        self.confidences.clear()
+        self.hits.clear()
         self.event_latched = False
         self.normal_release_count = 0
         self.peak_confidence = None
 
     def update(self, state: str, confidence: float | None) -> Event | None:
+        now = self.clock()
+        while self.hits and now - self.hits[0][0] > self.CONFIRM_WINDOW_SECONDS:
+            self.hits.popleft()
+
         if state == "NORMAL":
-            self.states.clear()
-            self.confidences.clear()
             self.normal_release_count += 1
             if self.normal_release_count >= self.NORMAL_RELEASE_PREDICTIONS:
                 self.event_latched = False
                 self.normal_release_count = 0
                 self.peak_confidence = None
+                self.hits.clear()
             return None
 
         self.normal_release_count = 0
 
-        if state == "POSSIBLE ALTERCATION" and self.states:
-            # A check just under the fight line between two fight checks is normal for a real fight
-            # (fighters pause, camera angle changes). Allow one such check; two in a row ends the streak.
-            self.possible_run += 1
-            if self.possible_run > 1:
-                self.states.clear()
-                self.confidences.clear()
-                self.possible_run = 0
-            return None
-
         if state != "FIGHT DETECTED" or confidence is None:
-            self.states.clear()
-            self.confidences.clear()
-            self.possible_run = 0
-            return None
+            return None                      # a "possible" check neither raises nor cancels anything
 
-        self.possible_run = 0
-        self.states.append(state)
-        self.confidences.append(float(confidence))
+        observed = float(confidence)
+        self.hits.append((now, observed))
 
         if self.event_latched:
             # Keep one incident latched for the full confrontation, but surface
             # confidence improvements so storage and the toast can track its peak.
             current = self.peak_confidence
-            observed = float(confidence)
             if current is None or observed > current + 1e-6:
                 self.peak_confidence = observed
                 return "UPDATE", observed, "HIGH"
             return None
-        strong = float(confidence) >= self.STRONG_SINGLE_CHECK
-        if not strong:
-            if len(self.states) < self.confirm:
-                return None
-            if not all(item == "FIGHT DETECTED" for item in self.states):
-                return None
 
-        rolling_confidence = float(confidence) if strong else float(np.mean(self.confidences))
-        required_confidence = max(
-            float(self.threshold),
-            self.MIN_TRIGGER_CONFIDENCE,
-        )
-        if rolling_confidence < required_confidence:
+        strong = observed >= self.STRONG_SINGLE_CHECK
+        if not strong and len(self.hits) < self.confirm:
+            return None
+
+        rolling = observed if strong else float(np.mean([c for _, c in self.hits]))
+        if rolling < max(float(self.threshold), self.MIN_TRIGGER_CONFIDENCE):
             return None
 
         self.event_latched = True
-        self.peak_confidence = rolling_confidence
-        return "FIGHT DETECTED", rolling_confidence, "HIGH"
+        self.peak_confidence = rolling
+        return "FIGHT DETECTED", rolling, "HIGH"
 
 
 class VisionPipeline:
@@ -639,6 +612,7 @@ class VisionPipeline:
                         # the temporal classifier is still correctly detecting the event.
                         state = self._require_two_people(state)
                         event = self.decision.update(state, confidence)
+                        state, confidence = self._hold_fight_display(state, confidence)
                         self.last_state, self.last_confidence = state, confidence
                 else:
                     self._update_person_clips(frame, people, model)
@@ -664,6 +638,18 @@ class VisionPipeline:
         return annotated, state, confidence, event
 
     PEOPLE_WINDOW_SECONDS = 4.0
+
+    def _hold_fight_display(self, state: str, confidence: float | None) -> tuple[str, float | None]:
+        """Keep showing FIGHT DETECTED for 9 s after the last fight check. A camera is checked only
+        every few seconds, so the tile must not flick back to green on the next calm-looking check."""
+        now = perf_counter()
+        if state == "FIGHT DETECTED" and confidence is not None:
+            self._fight_seen = (now, float(confidence))
+        else:
+            seen = getattr(self, "_fight_seen", None)
+            if seen is not None and now - seen[0] < FightDecision.CONFIRM_WINDOW_SECONDS:
+                return "FIGHT DETECTED", seen[1]
+        return state, confidence
 
     def _detector_every(self) -> int:
         """People boxes refresh every 4th analysed frame during an alert, every 8th while calm.

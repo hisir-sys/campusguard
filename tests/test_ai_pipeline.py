@@ -70,40 +70,61 @@ class InteractionTests(unittest.TestCase):
 
 
 class DecisionTests(unittest.TestCase):
-    def test_qualifying_prediction_triggers_once_until_normal_release(self):
+    def _decision(self):
         decision = FightDecision(0.65)
-        self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))  # a single spike is not enough
-        event = decision.update("FIGHT DETECTED", 0.90)
-        self.assertEqual(event, ("FIGHT DETECTED", 0.90, "HIGH"))
+        decision.now = 0.0
+        decision.clock = lambda: decision.now
+        return decision
+
+    def test_strong_single_check_triggers_once_until_normal_release(self):
+        decision = self._decision()
+        event = decision.update("FIGHT DETECTED", 0.85)           # 80% or more is a fight on its own
+        self.assertEqual(event, ("FIGHT DETECTED", 0.85, "HIGH"))
         for _ in range(3):
-            self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
+            self.assertIsNone(decision.update("FIGHT DETECTED", 0.85))
         self.assertTrue(decision.event_latched)
 
+    def test_ordinary_checks_need_two_inside_nine_seconds(self):
+        decision = self._decision()
+        self.assertIsNone(decision.update("FIGHT DETECTED", 0.70))
+        decision.now = 8.0
+        self.assertEqual(decision.update("FIGHT DETECTED", 0.72)[0], "FIGHT DETECTED")
+
+    def test_two_ordinary_checks_further_apart_do_not_trigger(self):
+        decision = self._decision()
+        decision.update("FIGHT DETECTED", 0.70)
+        decision.now = 10.0
+        self.assertIsNone(decision.update("FIGHT DETECTED", 0.72))
+
+    def test_calm_or_possible_checks_in_between_do_not_cancel_the_first(self):
+        decision = self._decision()
+        decision.update("FIGHT DETECTED", 0.70)
+        decision.now = 3.0
+        decision.update("NORMAL", 0.1)
+        decision.now = 5.0
+        decision.update("POSSIBLE ALTERCATION", 0.55)
+        decision.now = 7.0
+        self.assertEqual(decision.update("FIGHT DETECTED", 0.70)[0], "FIGHT DETECTED")
+
     def test_higher_confidence_updates_same_latched_event(self):
-        decision = FightDecision(0.65)
-        self.assertIsNone(decision.update("FIGHT DETECTED", 0.80))
-        self.assertEqual(
-            decision.update("FIGHT DETECTED", 0.80),
-            ("FIGHT DETECTED", 0.80, "HIGH"),
-        )
-        self.assertEqual(
-            decision.update("FIGHT DETECTED", 0.94),
-            ("UPDATE", 0.94, "HIGH"),
-        )
+        decision = self._decision()
+        decision.update("FIGHT DETECTED", 0.70)
+        self.assertEqual(decision.update("FIGHT DETECTED", 0.70), ("FIGHT DETECTED", 0.70, "HIGH"))
+        self.assertEqual(decision.update("FIGHT DETECTED", 0.94), ("UPDATE", 0.94, "HIGH"))
         self.assertIsNone(decision.update("FIGHT DETECTED", 0.91))
         self.assertEqual(decision.peak_confidence, 0.94)
 
-    def test_single_spike_between_normals_never_triggers(self):
-        decision = FightDecision(0.65)
-        for _ in range(5):
+    def test_isolated_weak_spikes_never_trigger(self):
+        decision = self._decision()
+        for i in range(5):
+            decision.now = i * 20.0                                # one weak spike every 20 s
             self.assertIsNone(decision.update("NORMAL", 0.1))
-            self.assertIsNone(decision.update("FIGHT DETECTED", 0.85))
+            self.assertIsNone(decision.update("FIGHT DETECTED", 0.70))
         self.assertFalse(decision.event_latched)
 
     def test_normal_resets_event_latch(self):
-        decision = FightDecision(0.65)
-        for _ in range(FightDecision.TRIGGER_PREDICTIONS):
-            decision.update("FIGHT DETECTED", 0.90)
+        decision = self._decision()
+        decision.update("FIGHT DETECTED", 0.90)
         self.assertTrue(decision.event_latched)
         for _ in range(FightDecision.NORMAL_RELEASE_PREDICTIONS):
             decision.update("NORMAL", 0.20)
@@ -126,30 +147,3 @@ class InteractionStateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class DecisionGapTests(unittest.TestCase):
-    def test_one_possible_check_between_two_fight_checks_still_triggers(self):
-        decision = FightDecision(0.65)
-        self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
-        self.assertIsNone(decision.update("POSSIBLE ALTERCATION", 0.55))
-        self.assertEqual(decision.update("FIGHT DETECTED", 0.88)[0], "FIGHT DETECTED")
-
-    def test_two_possible_checks_in_a_row_end_the_streak(self):
-        decision = FightDecision(0.65)
-        decision.update("FIGHT DETECTED", 0.90)
-        decision.update("POSSIBLE ALTERCATION", 0.55)
-        decision.update("POSSIBLE ALTERCATION", 0.55)
-        self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
-
-
-class StrongCheckTests(unittest.TestCase):
-    def test_one_very_confident_check_raises_the_alert(self):
-        decision = FightDecision(0.65)
-        event = decision.update("FIGHT DETECTED", 0.96)
-        self.assertIsNotNone(event)
-        self.assertEqual(event[0], "FIGHT DETECTED")
-
-    def test_one_ordinary_check_still_needs_a_second(self):
-        decision = FightDecision(0.65)
-        self.assertIsNone(decision.update("FIGHT DETECTED", 0.80))
