@@ -1,5 +1,11 @@
 # CampusGuard Desktop — Update Notes
 
+## More fights raise an alert
+
+- **Seen in a 10-camera test:** boxes and the red FIGHT DETECTED state work again, but on most tiles showing the fight no alert was raised.
+- **Fight streaks no longer break on one borderline check:** an alert needs two fight checks in a row, and a single check just under the fight line (POSSIBLE) between them used to reset the count. One such check is now allowed; two in a row still end the streak.
+- **More CPU for the fight checks:** while a camera is calm, people boxes refresh every 8th frame instead of every 4th and the pose overlay every 16th instead of every 8th. During an alert they refresh at the old rate. Boxes and pose never switch off.
+
 ## Fix: fights stayed green and no boxes (caused by the "boxes only during an alert" setting)
 
 - **Symptom:** tiles showed 91%, 86% but stayed green, no alert, and no boxes, skeletons or pose.

@@ -242,6 +242,7 @@ class FightDecision:
         self.confidences: deque[float] = deque(maxlen=self.confirm)
         self.event_latched = False
         self.normal_release_count = 0
+        self.possible_run = 0
         self.peak_confidence: float | None = None
 
     def set_confirm_predictions(self, count: int) -> None:
@@ -271,11 +272,23 @@ class FightDecision:
 
         self.normal_release_count = 0
 
+        if state == "POSSIBLE ALTERCATION" and self.states:
+            # A check just under the fight line between two fight checks is normal for a real fight
+            # (fighters pause, camera angle changes). Allow one such check; two in a row ends the streak.
+            self.possible_run += 1
+            if self.possible_run > 1:
+                self.states.clear()
+                self.confidences.clear()
+                self.possible_run = 0
+            return None
+
         if state != "FIGHT DETECTED" or confidence is None:
             self.states.clear()
             self.confidences.clear()
+            self.possible_run = 0
             return None
 
+        self.possible_run = 0
         self.states.append(state)
         self.confidences.append(float(confidence))
 
@@ -520,7 +533,7 @@ class VisionPipeline:
             not skip_boxes
             and settings.detection_enabled
             and self.detector is not None
-            and (self.frame_index % 4 == 0 or not self.cached_people)
+            and (self.frame_index % self._detector_every() == 0 or not self.cached_people)
         )
         if run_detector:
             try:
@@ -536,7 +549,7 @@ class VisionPipeline:
             and settings.pose_enabled
             and pose_enabled
             and self.pose_model is not None
-            and (self.frame_index == 1 or self.frame_index % 8 == 0)
+            and (self.frame_index == 1 or self.frame_index % (2 * self._detector_every()) == 0)
         )
         if run_pose and people:
             try:
@@ -631,6 +644,12 @@ class VisionPipeline:
         return annotated, state, confidence, event
 
     PEOPLE_WINDOW_SECONDS = 4.0
+
+    def _detector_every(self) -> int:
+        """People boxes refresh every 4th analysed frame during an alert, every 8th while calm.
+        They never stop (the 'two people present' check needs them), but calm cameras give the
+        fight model more CPU."""
+        return 4 if self.last_state in {"FIGHT DETECTED", "POSSIBLE ALTERCATION"} else 8
 
     def _note_people(self, count: int) -> None:
         now = perf_counter()

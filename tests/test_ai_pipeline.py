@@ -126,3 +126,18 @@ class InteractionStateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DecisionGapTests(unittest.TestCase):
+    def test_one_possible_check_between_two_fight_checks_still_triggers(self):
+        decision = FightDecision(0.65)
+        self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
+        self.assertIsNone(decision.update("POSSIBLE ALTERCATION", 0.55))
+        self.assertEqual(decision.update("FIGHT DETECTED", 0.88)[0], "FIGHT DETECTED")
+
+    def test_two_possible_checks_in_a_row_end_the_streak(self):
+        decision = FightDecision(0.65)
+        decision.update("FIGHT DETECTED", 0.90)
+        decision.update("POSSIBLE ALTERCATION", 0.55)
+        decision.update("POSSIBLE ALTERCATION", 0.55)
+        self.assertIsNone(decision.update("FIGHT DETECTED", 0.90))
