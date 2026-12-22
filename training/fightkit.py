@@ -1,5 +1,9 @@
 # Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Train the CampusGuard fight model (MC3-18, 16 frames, 112x112) from your own videos.
+"""Train the CampusGuard fight model from your own videos: MC3-18 (112 px) or R(2+1)D-18 (224 px).
+
+Add `--arch r2plus1d` to every command to work with the R(2+1)D model (the best one so far), and
+`--init your_model.pt` on `train` to CONTINUE from a model you already trained instead of starting
+from the generic Kinetics weights. A .pt/.pth with the network's weights is all you need.
 
 Folder layout (names of the two folders matter; anything inside may be nested):
 
@@ -41,10 +45,40 @@ CROP = 112
 MEAN = (0.43216, 0.394666, 0.37645)
 STD = (0.22803, 0.22145, 0.216989)
 FIGHT, NOFIGHT = 0, 1       # class order the app expects: ("fight", "noFight"), fight = index 0
+ARCH = "mc3"
+_IMAGENET_255 = (tuple(v / 255.0 for v in (123.675, 116.28, 103.53)), tuple(v / 255.0 for v in (58.395, 57.12, 57.375)))
+
+
+def set_arch(arch: str) -> None:
+    """Switch every constant to the model the app loads for that architecture."""
+    global ARCH, RESIZE, CROP, MEAN, STD, FIGHT, NOFIGHT
+    ARCH = arch
+    if arch == "mc3":
+        RESIZE, CROP, MEAN, STD, FIGHT, NOFIGHT = (171, 128), 112, (0.43216, 0.394666, 0.37645), (0.22803, 0.22145, 0.216989), 0, 1
+    elif arch == "r2plus1d":
+        # The app scales the short side to 256 and takes the centre 224, so only the middle of a wide
+        # picture is seen. The cache keeps 288x256 of the middle (room for a small random shift).
+        RESIZE, CROP, MEAN, STD, FIGHT, NOFIGHT = (288, 256), 224, _IMAGENET_255[0], _IMAGENET_255[1], 1, 0
+    else:
+        raise SystemExit(f"unknown --arch {arch}")
 VIDEO_EXT = {".mp4", ".avi", ".mov", ".mkv", ".webm", ".m4v", ".mpg", ".mpeg"}
 
 
 # ----------------------------------------------------------------------------- prepare
+def _fit(rgb: np.ndarray) -> np.ndarray:
+    """One frame in the shape the cache (and the app) uses."""
+    if ARCH == "r2plus1d":
+        height, width = rgb.shape[:2]
+        scale = 256 / min(height, width)
+        rgb = cv2.resize(rgb, (max(1, round(width * scale)), max(1, round(height * scale))), interpolation=cv2.INTER_AREA)
+        left = max(0, (rgb.shape[1] - RESIZE[0]) // 2)
+        rgb = rgb[:, left:left + RESIZE[0]]
+        if rgb.shape[1] < RESIZE[0]:
+            rgb = cv2.resize(rgb, RESIZE, interpolation=cv2.INTER_AREA)
+        return rgb
+    return cv2.resize(rgb, RESIZE, interpolation=cv2.INTER_AREA)
+
+
 def decode(video: Path) -> np.ndarray:
     """All frames of a video at FPS, RGB, 128x171, uint8 (N,128,171,3)."""
     capture = cv2.VideoCapture(str(video))
@@ -60,7 +94,7 @@ def decode(video: Path) -> np.ndarray:
             break
         if index / source_fps >= next_time - 1e-6:         # keep a frame every 1/FPS seconds
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            frames.append(cv2.resize(rgb, RESIZE, interpolation=cv2.INTER_AREA))
+            frames.append(_fit(rgb))
             next_time += 1.0 / FPS
         index += 1
     capture.release()
@@ -202,6 +236,11 @@ class ClipSet(torch.utils.data.Dataset):
 
 # ----------------------------------------------------------------------------- model
 def build_model(pretrained: bool) -> nn.Module:
+    if ARCH == "r2plus1d":
+        from torchvision.models.video import R2Plus1D_18_Weights, r2plus1d_18
+        model = r2plus1d_18(weights=R2Plus1D_18_Weights.KINETICS400_V1 if pretrained else None)
+        model.fc = nn.Sequential(nn.Dropout(0.0), nn.Linear(model.fc.in_features, 2))   # same head the app builds
+        return model
     from torchvision.models.video import MC3_18_Weights, mc3_18
     model = mc3_18(weights=MC3_18_Weights.KINETICS400_V1 if pretrained else None)
     model.fc = nn.Linear(model.fc.in_features, 2)
@@ -226,7 +265,7 @@ def evaluate(model, loader, device) -> dict:
 
 
 def train(cache: Path, out: Path, epochs: int, batch: int, lr: float, val_fraction: float,
-          pretrained: bool, step: int, workers: int, max_windows: int, seed: int) -> None:
+          pretrained: bool, step: int, workers: int, max_windows: int, seed: int, init: Path | None = None) -> None:
     random.seed(seed)
     torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -246,9 +285,18 @@ def train(cache: Path, out: Path, epochs: int, batch: int, lr: float, val_fracti
                                          persistent_workers=workers > 0)
     val_loader = torch.utils.data.DataLoader(val_set, batch, num_workers=workers)
 
-    model = build_model(pretrained).to(device)
+    model = build_model(pretrained and init is None)
+    if init is not None:
+        weights = load_any(init)
+        if ARCH == "r2plus1d" and "fc.weight" in weights:      # plain head -> the app's Dropout+Linear head
+            weights["fc.1.weight"], weights["fc.1.bias"] = weights.pop("fc.weight"), weights.pop("fc.bias")
+        model.load_state_dict(weights)                  # continue from a model you already trained
+        print(f"continuing from {init}")
+    model = model.to(device)
     # Penalise a false alarm a little more than a miss: staff stop trusting a noisy system.
-    loss_fn = nn.CrossEntropyLoss(weight=torch.tensor([1.0, 1.5], device=device), label_smoothing=0.05)
+    class_weight = [1.0, 1.0]
+    class_weight[NOFIGHT] = 1.5
+    loss_fn = nn.CrossEntropyLoss(weight=torch.tensor(class_weight, device=device), label_smoothing=0.05)
     params = [
         {"params": [p for n, p in model.named_parameters() if not n.startswith("fc")], "lr": lr * 0.3},
         {"params": model.fc.parameters(), "lr": lr},
@@ -282,7 +330,8 @@ def train(cache: Path, out: Path, epochs: int, batch: int, lr: float, val_fracti
             best = (score, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()})
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(best[1], out)
-    print(f"\nsaved best epoch to {out}  (plain torchvision mc3_18 state dict, 2 classes, fight = class 0)")
+    print(f"\nsaved best epoch to {out}  (plain torchvision {'r2plus1d_18' if ARCH == 'r2plus1d' else 'mc3_18'} "
+          f"state dict, 2 classes, fight = class {FIGHT})")
 
 
 # ----------------------------------------------------------------------------- check
@@ -327,7 +376,15 @@ def load_any(path: Path) -> dict:
             break
     if not isinstance(ck, dict):
         ck = ck.state_dict()
-    return {k.removeprefix("module."): v.float() for k, v in ck.items() if torch.is_tensor(v)}
+    cleaned = {}
+    for key, value in ck.items():
+        if not torch.is_tensor(value):
+            continue
+        for prefix in ("module.", "model.", "state_dict.", "backbone."):      # same clean-up as the app
+            if key.startswith(prefix):
+                key = key[len(prefix):]
+        cleaned[key] = value.float() if value.is_floating_point() else value
+    return cleaned
 
 
 def score_windows(model, video: Path, step: int = 5) -> list[float]:
@@ -381,6 +438,7 @@ def compare(models: list[Path], calm: list[Path], fights: list[Path], out_dir: P
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--arch", choices=("mc3", "r2plus1d"), default="mc3", help="which model to train or check")
     sub = parser.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("prepare")
     a.add_argument("--data", type=Path, required=True)
@@ -397,6 +455,7 @@ def main() -> None:
     b.add_argument("--max-windows", type=int, default=4000, help="clips seen per epoch")
     b.add_argument("--no-pretrained", action="store_true")
     b.add_argument("--seed", type=int, default=1)
+    b.add_argument("--init", type=Path, default=None, help="continue from this weights file instead of the generic start")
     c = sub.add_parser("check")
     c.add_argument("--model", type=Path, required=True)
     c.add_argument("--videos", type=Path, nargs="+", required=True)
@@ -406,13 +465,14 @@ def main() -> None:
     d.add_argument("--fights", type=Path, nargs="*", default=[], help="videos that contain a fight")
     d.add_argument("--out-dir", type=Path, default=Path("stripped"))
     args = parser.parse_args()
+    set_arch(args.arch)
     if args.cmd == "compare":
         compare(args.models, args.calm, args.fights, args.out_dir)
     elif args.cmd == "prepare":
         prepare(args.data, args.cache)
     elif args.cmd == "train":
         train(args.cache, args.out, args.epochs, args.batch, args.lr, args.val_fraction,
-              not args.no_pretrained, args.step, args.workers, args.max_windows, args.seed)
+              not args.no_pretrained, args.step, args.workers, args.max_windows, args.seed, args.init)
     else:
         check(args.model, args.videos)
 
