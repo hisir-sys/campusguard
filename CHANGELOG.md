@@ -1,5 +1,10 @@
 # CampusGuard Desktop — Update Notes
 
+## Fewer false alarms: the app learns from "False alarm"
+
+- When you mark alerts from one camera as **False alarm** (3 or more in 3 days, and none confirmed as a real fight), that camera's fight threshold goes up by 3 points automatically. A toast tells you and has **Undo**.
+- It only ever raises the threshold, at most +10 points, at most once every 6 hours per camera. A camera with a confirmed fight in the last 3 days is never made less sensitive. You can still set sensitivity by hand per camera.
+
 ## Smooth live video
 
 - Each camera's picture is now drawn by its own thread on a steady clock, separate from the AI. Before, the picture came from the same thread that ran the person detector, so the video froze every time an analysis step took long, and busy PCs were capped at 3 pictures a second.

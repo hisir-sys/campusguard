@@ -36,6 +36,7 @@ from campusguard.camera_notices import OPERATOR_STOP_MESSAGE, describe_problems,
 from campusguard.footage import clear_footage
 from campusguard.credentials import CredentialVault
 from campusguard.engine.hardware import detect_hardware, recommended_camera_limit
+from campusguard.false_alarm_tuner import FALSE_STATUSES, AutoTuneCooldown, suggest_offset
 from campusguard.health_watch import HealthWatch
 from campusguard.notify import (
     AlertDispatcher,
@@ -551,6 +552,7 @@ class MainWindow(QMainWindow):
         # CameraManager imports PyTorch/Ultralytics. Keep that heavy AI stack out
         # of initial window construction so the desktop UI appears immediately.
         self.camera_manager = None
+        self._auto_tune = AutoTuneCooldown()
         self._camera_engine_module = None
         self._camera_engine_error = None
         self._camera_engine_importing = self.settings.connection_mode == "local"
@@ -2297,6 +2299,39 @@ class MainWindow(QMainWindow):
             self.dashboard.refresh_summary()
 
         self._toast(f"{public_id} marked {status.replace('_', ' ').lower()}", undo=undo if previous else None)
+        if status in FALSE_STATUSES:
+            self._learn_from_false_alarms(public_id)
+
+    def _learn_from_false_alarms(self, public_id: str) -> None:
+        """A camera that keeps raising false alarms gets a slightly higher threshold (with Undo)."""
+        try:
+            rows = self.repository.list_incidents()
+            row = next((r for r in rows if r.get("public_id") == public_id), None)
+            camera = self.cameras.get(str(row.get("camera_id"))) if row else None
+            if camera is None or not self._auto_tune.ready(camera.camera_id):
+                return
+            suggestion = suggest_offset(rows, camera.camera_id, camera.threshold_offset)
+            if suggestion is None:
+                return
+            new_offset, false_count, _ = suggestion
+            old_offset = float(camera.threshold_offset)
+            self._auto_tune.mark(camera.camera_id)
+
+            def apply(offset: float) -> None:
+                self.repository.set_camera_threshold_offset(camera.camera_id, offset)
+                updated = replace(self.cameras[camera.camera_id], threshold_offset=offset)
+                self.cameras[camera.camera_id] = updated
+                self.camera_manager.set_camera_threshold_offset(camera.camera_id, offset)
+
+            apply(new_offset)
+            self._toast(
+                f"{camera.name}: {false_count} false alarms in 3 days, so its fight threshold is now "
+                f"{round(new_offset * 100):+d} points.",
+                7000,
+                undo=lambda: apply(old_offset),
+            )
+        except Exception:
+            pass        # learning is a convenience: it must never get in the way of reviewing alerts
 
     def _clear_dashboard_notifications(self) -> None:
         self._in_app_overlay.show_confirmation(
