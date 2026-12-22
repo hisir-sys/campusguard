@@ -60,6 +60,22 @@ PROFILES: dict[str, EngineProfile] = {
     ),
 }
 
+# Total live-preview frames per second the window can draw across all cameras without the interface lagging.
+PREVIEW_BUDGET_FPS = 300.0
+SMOOTH_PREVIEW_FPS = 25.0   # a single camera never needs more than this
+
+
+def preview_fps_for(profile_cap: float, camera_count: int) -> float:
+    """Steady live-picture rate for one camera: smooth with few cameras, shared out fairly with many.
+
+    The picture is drawn by its own thread, so this only decides how often it is refreshed; the AI
+    keeps its own rhythm. 0 for the profile means "no profile cap".
+    """
+    cap = SMOOTH_PREVIEW_FPS if profile_cap <= 0 else min(SMOOTH_PREVIEW_FPS, max(profile_cap, 12.0))
+    share = PREVIEW_BUDGET_FPS / max(1, camera_count)
+    return max(5.0, min(cap, share))
+
+
 _cached_hardware: HardwareInfo | None = None
 
 

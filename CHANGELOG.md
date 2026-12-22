@@ -1,5 +1,12 @@
 # CampusGuard Desktop — Update Notes
 
+## Smooth live video
+
+- Each camera's picture is now drawn by its own thread on a steady clock, separate from the AI. Before, the picture came from the same thread that ran the person detector, so the video froze every time an analysis step took long, and busy PCs were capped at 3 pictures a second.
+- Rate: up to 25 pictures a second per camera with few cameras; with many cameras the window shares a total budget of about 300 pictures a second (10 cameras about 25 each, 40 cameras about 7 each, never below 5).
+- Boxes, skeletons and the FIGHT DETECTED label are drawn on the newest frame from the latest analysis result, so they stay in step with the video. Previews are sent at most 960 px wide (640 px with more than 9 cameras) to keep the window light.
+- The AI itself is unchanged: same checks, same alert rules, same clip buffer.
+
 ## Every camera can have its own fight model (Settings → Model sharing)
 
 - New setting **"Give every camera its own fight model and checking thread"**, on by default for this round of testing. Each camera loads its own copy of the model (about 130 MB each for R(2+1)D) and runs its own checks on its own thread, so cameras no longer wait in a shared line. With the setting off, cameras share one model and a small pool of workers as before.

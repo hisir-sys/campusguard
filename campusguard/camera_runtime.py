@@ -14,6 +14,7 @@ from campusguard.camera_notices import OPERATOR_STOP_MESSAGE
 from campusguard.engine.gate import CameraScheduler
 from campusguard.engine.hardware import (
     detect_hardware,
+    preview_fps_for,
     read_engine_override,
     resolve_profile,
     smart_analysis_enabled,
@@ -190,6 +191,13 @@ class LatestFrameMailbox:
             self._sequence += 1
             self._frame = frame
             self._condition.notify_all()
+
+    def latest(self):
+        """The newest frame without waiting: (sequence, frame), or (None, None) before the first one."""
+        with self._condition:
+            if self._closed or self._frame is None:
+                return None, None
+            return self._sequence, self._frame
 
     def wait_after(self, last_sequence: int, timeout: float = 0.5):
         with self._condition:
@@ -517,10 +525,19 @@ class FrameAnalysisThread(QThread):
         mailbox: LatestFrameMailbox,
         options: RuntimeOptions,
         footage_dir=None,
+        external_preview: bool = False,
     ) -> None:
         super().__init__()
         self.mailbox = mailbox
         self.options = options
+        # When True a separate PreviewThread draws the live picture at a steady rate, so the video never
+        # stalls while this thread is busy with the detector. Values below are read by that thread.
+        self.external_preview = external_preview
+        self.pipeline_ref = None
+        self.overlay: tuple[str, object] = ("MODEL NOT LOADED", None)
+        self.analysis_max_width: int | None = None
+        self.preview_fps: float = 15.0
+        self.preview_max_width: int = 960
         self.footage_recorder = EvidenceRecorder(
             footage_dir or (application_data_dir() / "footage"), options.ring
         )
@@ -556,6 +573,7 @@ class FrameAnalysisThread(QThread):
         except Exception as error:
             self.model_status.emit("engine", f"AI engine unavailable — {error}")
             pipeline = None
+        self.pipeline_ref = pipeline
         if pipeline is not None and hasattr(pipeline, "attach_clip_feed"):
             pipeline.attach_clip_feed(self.mailbox)
 
@@ -595,6 +613,9 @@ class FrameAnalysisThread(QThread):
                         profile.gate_hz,
                     )
                     max_width = profile.max_analysis_width
+                    self.analysis_max_width = max_width
+                    self.preview_fps = preview_fps_for(profile.preview_max_fps, ACTIVE_CAMERAS.count)
+                    self.preview_max_width = 640 if ACTIVE_CAMERAS.count > 9 else 960
                     preview_interval = (
                         1.0 / profile.preview_max_fps if profile.preview_max_fps > 0 else 0.0
                     )
@@ -633,7 +654,7 @@ class FrameAnalysisThread(QThread):
                 )
                 busy = last_state in self.BUSY_STATES or self.footage_recorder.active
                 plan = scheduler.plan(frame, gate_allowed, busy)
-                want_preview = self.options.preview_enabled and (
+                want_preview = (not self.external_preview) and self.options.preview_enabled and (
                     preview_interval <= 0.0 or now - last_preview >= preview_interval
                 )
                 want_snapshot = (
@@ -681,6 +702,7 @@ class FrameAnalysisThread(QThread):
                             confidence,
                         )
 
+                self.overlay = (state, confidence)
                 if processed is not None and want_preview:
                     last_preview = now
                     rgb = cv2.cvtColor(processed, cv2.COLOR_BGR2RGB)
@@ -750,6 +772,71 @@ class FrameAnalysisThread(QThread):
         finished_footage = self.footage_recorder.stop()
         if finished_footage is not None:
             self.footage_saved.emit(str(finished_footage))
+
+
+class PreviewThread(QThread):
+    """Draws one camera's live picture at a steady rate, independent of the AI.
+
+    Analysis can take hundreds of milliseconds on a busy PC; when the picture was drawn by the same
+    thread the video froze for that long. This thread takes the newest camera frame on a fixed clock,
+    draws the latest boxes and status on it and sends it to the window.
+    """
+
+    frame_ready = Signal(QImage, str, object)
+
+    def __init__(self, mailbox: LatestFrameMailbox, options: RuntimeOptions, analysis: "FrameAnalysisThread") -> None:
+        super().__init__()
+        self.mailbox = mailbox
+        self.options = options
+        self.analysis = analysis
+
+    def run(self) -> None:
+        last_sequence = 0
+        next_tick = time.monotonic()
+        while not self.isInterruptionRequested() and not self.mailbox.is_closed:
+            interval = 1.0 / max(1.0, self.analysis.preview_fps)
+            next_tick += interval
+            delay = next_tick - time.monotonic()
+            if delay > 0:
+                self.msleep(int(delay * 1000))
+            else:
+                next_tick = time.monotonic()      # fell behind: do not try to catch up with a burst
+            if not self.options.preview_enabled:
+                continue
+            sequence, frame = self.mailbox.latest()
+            if sequence is None or sequence == last_sequence:
+                continue
+            last_sequence = sequence
+            state, confidence = self.analysis.overlay
+            try:
+                image = self.render(frame, state, confidence)
+            except Exception:
+                continue
+            self.frame_ready.emit(image, state, confidence)
+
+    def render(self, frame, state, confidence) -> QImage:
+        width_limit = self.analysis.analysis_max_width
+        picture = frame
+        if width_limit and picture.shape[1] > width_limit:
+            scale = width_limit / float(picture.shape[1])
+            picture = cv2.resize(
+                picture, (width_limit, max(1, int(round(picture.shape[0] * scale)))), interpolation=cv2.INTER_AREA
+            )
+        pipeline = self.analysis.pipeline_ref
+        if pipeline is not None:
+            try:
+                picture = pipeline.render_cached(picture, state, confidence)
+            except Exception:
+                pass              # boxes are being rebuilt this instant: show the clean frame
+        out_width = self.analysis.preview_max_width
+        if picture.shape[1] > out_width:
+            scale = out_width / float(picture.shape[1])
+            picture = cv2.resize(
+                picture, (out_width, max(1, int(round(picture.shape[0] * scale)))), interpolation=cv2.INTER_AREA
+            )
+        rgb = cv2.cvtColor(picture, cv2.COLOR_BGR2RGB)
+        height, width = rgb.shape[:2]
+        return QImage(rgb.data, width, height, int(rgb.strides[0]), QImage.Format.Format_RGB888).copy()
 
 
 def probe_source(
@@ -920,11 +1007,18 @@ class CameraSession:
     options: RuntimeOptions
     capture_thread: CameraCaptureThread
     analysis_thread: FrameAnalysisThread
+    preview_thread: "PreviewThread | None" = None
+
+    def threads(self):
+        return tuple(t for t in (self.capture_thread, self.analysis_thread, self.preview_thread) if t is not None)
+
+    def running(self) -> bool:
+        return any(t.isRunning() for t in self.threads())
 
     def stop(self) -> None:
         self.mailbox.close()
-        self.capture_thread.requestInterruption()
-        self.analysis_thread.requestInterruption()
+        for thread in self.threads():
+            thread.requestInterruption()
 
 
 class CameraManager(QObject):
@@ -976,7 +1070,8 @@ class CameraManager(QObject):
         )
         options.set_preview_enabled(self.default_preview)
         capture = CameraCaptureThread(camera, credentials, mailbox, options)
-        analysis = FrameAnalysisThread(mailbox, options, self.footage_dir)
+        analysis = FrameAnalysisThread(mailbox, options, self.footage_dir, external_preview=True)
+        preview = PreviewThread(mailbox, options, analysis)
 
         capture.status_changed.connect(
             lambda status, message, camera_id=camera.camera_id:
@@ -986,10 +1081,11 @@ class CameraManager(QObject):
             lambda fps, resolution, camera_id=camera.camera_id:
             self.camera_stats_changed.emit(camera_id, fps, resolution)
         )
-        analysis.frame_ready.connect(
-            lambda image, state, confidence, camera_id=camera.camera_id:
-            self.frame_ready.emit(camera_id, image, state, confidence)
-        )
+        for source in (analysis, preview):
+            source.frame_ready.connect(
+                lambda image, state, confidence, camera_id=camera.camera_id:
+                self.frame_ready.emit(camera_id, image, state, confidence)
+            )
         analysis.snapshot_ready.connect(
             lambda jpeg, camera_id=camera.camera_id:
             self.snapshot_ready.emit(camera_id, jpeg)
@@ -1007,9 +1103,10 @@ class CameraManager(QObject):
             self.footage_saved.emit(camera_id, path)
         )
 
-        session = CameraSession(camera, mailbox, options, capture, analysis)
+        session = CameraSession(camera, mailbox, options, capture, analysis, preview)
         self._sessions[camera.camera_id] = session
         analysis.start()
+        preview.start()
         capture.start()
 
     def stop_camera(self, camera_id: str) -> None:
@@ -1093,14 +1190,14 @@ class CameraManager(QObject):
         deadline = time.monotonic() + max(0, timeout_ms) / 1000.0
         unfinished: list[str] = []
         for session in sessions:
-            for thread in (session.capture_thread, session.analysis_thread):
+            for thread in session.threads():
                 remaining_ms = max(0, int((deadline - time.monotonic()) * 1000))
                 if thread.isRunning() and not thread.wait(remaining_ms):
                     unfinished.append(thread.objectName() or thread.metaObject().className())
 
         self._retiring = [
             session for session in sessions
-            if session.capture_thread.isRunning() or session.analysis_thread.isRunning()
+            if session.running()
         ]
         if unfinished:
             raise TimeoutError(
@@ -1112,7 +1209,7 @@ class CameraManager(QObject):
         self._retiring = [
             session
             for session in self._retiring
-            if session.capture_thread.isRunning() or session.analysis_thread.isRunning()
+            if session.running()
         ]
 
     def _start_after_stop(
@@ -1122,10 +1219,7 @@ class CameraManager(QObject):
     ) -> None:
         if self._shutting_down:
             return
-        if (
-            previous_session.capture_thread.isRunning()
-            or previous_session.analysis_thread.isRunning()
-        ):
+        if previous_session.running():
             QTimer.singleShot(
                 250,
                 lambda: self._start_after_stop(camera, previous_session),
