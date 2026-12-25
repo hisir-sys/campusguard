@@ -22,8 +22,8 @@ def main() -> int:
 
     parser.add_argument(
         "--model",
-        choices=("fdsc_mc3",),
-        default="fdsc_mc3",
+        choices=("stella4_xs",),
+        default="stella4_xs",
     )
 
     parser.add_argument(

@@ -7,7 +7,7 @@ Setup, configuration and internals for people running CampusGuard from source.
 - Windows 10 or 11, 64-bit
 - Python 3.14, 64-bit (install from python.org and enable the Python Launcher)
 - An external USB, RTSP, HTTP/MJPEG, or IP camera source that OpenCV can open
-- Model weights: `models/model_16_m3_0.8888.pth` (Spontim 1.0) is in the repo; add `yolo11n.pt` and `yolo11n-pose.pt` yourself
+- Model weights: `models/stella4_xs_v2.onnx` (Stella4 XS v2, with its `.pt` source weights and an OpenVINO copy) is in the repo; add `yolo11n.pt` and `yolo11n-pose.pt` yourself
 
 ## Install and run (developers)
 
@@ -68,9 +68,9 @@ Select local files under **Settings → Model Files**:
 
 - **Person detector:** an Ultralytics YOLO detection checkpoint with COCO person class `0` (normally `models/yolo11n.pt`)
 - **Pose estimator:** an Ultralytics YOLO Pose checkpoint, 17-keypoint COCO layout (normally `models/yolo11n-pose.pt`)
-- **Fight classifier:** **Spontim 1.0**, `models/model_16_m3_0.8888.pth`. MC3-18, classes `fight` / `noFight` (fight = class 0), 16 RGB frames resized to 171x128, center-cropped to 112x112 with Kinetics-style normalization.
+- **Fight classifier:** **Stella4 XS v2**, `models/stella4_xs_v2.onnx` (run by ONNX Runtime on the CPU). X3D-XS, about 3 million parameters, classes `noFight` / `fight` (fight = class 1). 4 RGB frames 0.4 s apart, each squashed to 160x160, normalised `(x/255 - 0.45) / 0.225`. Rebuild the ONNX from the `.pt` with `scripts/export_stella4_xs.py`.
 
-The app starts without the YOLO weights. Missing or incompatible files are reported in the AI Engine and Settings pages, and a missing model never produces simulated output. Incidents are created only after Spontim returns a stable above-threshold result.
+The app starts without the YOLO weights. Missing or incompatible files are reported in the AI Engine and Settings pages, and a missing model never produces simulated output. Incidents are created only after Stella4 returns a stable above-threshold result.
 
 ## Data and privacy
 
@@ -94,7 +94,7 @@ The app starts without the YOLO weights. Missing or incompatible files are repor
 - **Model not loaded:** verify the selected file exists and matches the
   checkpoint requirements above. The app reports model errors without
   substituting simulated output.
-- **No incidents:** confirm that Spontim 1.0 is loaded,
+- **No incidents:** confirm that Stella4 XS is loaded,
   camera AI is enabled, and the model returns a stable above-threshold event.
 
 ## Source layout
@@ -102,8 +102,8 @@ The app starts without the YOLO weights. Missing or incompatible files are repor
 ```text
 campusguard/
 ├── campusguard/
-│   ├── ai_pipeline.py       # YOLO, ByteTrack, YOLO Pose, Spontim inference
-│   ├── model_registry.py    # Spontim 1.0 loader (MC3-18)
+│   ├── ai_pipeline.py       # YOLO, ByteTrack, YOLO Pose, Stella4 inference
+│   ├── model_registry.py    # Stella4 XS loader (ONNX Runtime)
 │   ├── camera_runtime.py    # OpenCV capture, analysis workers, latest-frame mailbox
 │   ├── engine/              # hardware profiles, motion gate, GPU batching
 │   ├── server/              # headless server, API, recorder, retention, sync
@@ -112,7 +112,7 @@ campusguard/
 │   ├── alarm_sound.py       # alert audio
 │   └── ui/                  # PySide6 pages, glass sidebar, theme, command search
 ├── docs/screenshots/        # UI screenshots used in this README
-├── models/                  # Spontim 1.0 weights
+├── models/                  # Stella4 XS weights
 ├── tests/
 ├── main.py
 └── requirements.txt

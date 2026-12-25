@@ -337,7 +337,7 @@ class VisionPipeline:
         self.last_diagnostics: list[dict[str, object]] = []
         # Expensive detector/pose passes are decimated while the temporal MC3
         # classifier still receives every analyzed frame. This keeps the UI live
-        # without removing temporal evidence from Spontim.
+        # without removing temporal evidence from Stella4.
         self.cached_people: list[TrackedPerson] = []
         self._load_models(settings)
 
@@ -347,9 +347,7 @@ class VisionPipeline:
         reload_models = (
             normalized.detector_model_path != self.settings.detector_model_path
             or normalized.pose_model_path != self.settings.pose_model_path
-            or normalized.fdsc_mc3_model_path != self.settings.fdsc_mc3_model_path
-            or normalized.slowfast_model_path != self.settings.slowfast_model_path
-            or normalized.r2plus1d_model_path != self.settings.r2plus1d_model_path
+            or normalized.stella4_xs_model_path != self.settings.stella4_xs_model_path
             or normalized.device != self.settings.device
             or normalized.per_camera_model != self.settings.per_camera_model
         )
@@ -397,11 +395,11 @@ class VisionPipeline:
     @property
     def selected_model_key(self) -> str:
         key = self.settings.violence_model
-        return key if key in MODEL_PROFILES else "fdsc_mc3"
+        return key if key in MODEL_PROFILES else "stella4_xs"
 
     @staticmethod
     def model_display_name(key: str) -> str:
-        return MODEL_PROFILES.get(key, MODEL_PROFILES["fdsc_mc3"]).name
+        return MODEL_PROFILES.get(key, MODEL_PROFILES["stella4_xs"]).name
 
     def _select_device(self, requested: str) -> torch.device:
         if requested == "cuda" and not torch.cuda.is_available():
@@ -422,7 +420,7 @@ class VisionPipeline:
 
         self.classifiers.clear()
 
-        selected_key = settings.violence_model if settings.violence_model in MODEL_PROFILES else "fdsc_mc3"
+        selected_key = settings.violence_model if settings.violence_model in MODEL_PROFILES else "stella4_xs"
         profile = MODEL_PROFILES[selected_key]
         self.classifiers[selected_key] = VideoClassifier(
             profile,
@@ -605,12 +603,12 @@ class VisionPipeline:
                                 "inference_stride": model.INFERENCE_STRIDE,
                             }
                         )
-                        # Spontim/MC3 is a whole-scene temporal classifier.
+                        # Stella4 is a whole-scene temporal classifier.
                         # Its verified decision must not be blocked by the
                         # optional person-interaction heuristic: that heuristic
                         # can miss valid confrontations because people may be
                         # separated, partially occluded, or tracked imperfectly.
-                        # The MC3/Spontim classifier evaluates the whole scene.
+                        # The Stella4 classifier evaluates the whole scene.
                         # Do not gate its event creation on detector/pair availability;
                         # those auxiliary signals can temporarily miss people while
                         # the temporal classifier is still correctly detecting the event.
@@ -1094,7 +1092,7 @@ class VisionPipeline:
             )
         }
 
-        # For scene-level MC3/Spontim, the fight confidence belongs to the
+        # For scene-level Stella4, the fight confidence belongs to the
         # whole scene, not to an individual crop. When the scene classifier says
         # FIGHT DETECTED, highlight the currently detected people so the operator
         # can immediately see which boxes are part of the detected scene event.
@@ -1117,7 +1115,7 @@ class VisionPipeline:
             person.involved = person.track_id in involved_ids
             if person.involved:
                 if self.settings.violence_model in MODEL_PROFILES:
-                    # Scene-level Spontim confidence: exactly the same value
+                    # Scene-level Stella4 confidence: exactly the same value
                     # reported by the fight classifier/UI.
                     person.violence_confidence = confidence
                 else:

@@ -122,8 +122,8 @@ def test_mixed_resolutions_in_one_batch(ai):
 def test_enter_idle_clears_temporal_state(ai):
     pipe = object.__new__(ai.VisionPipeline)
     resets = []
-    pipe.classifiers = {"fdsc_mc3": SimpleNamespace(reset=lambda: resets.append(1), ready=True)}
-    pipe.settings = SimpleNamespace(violence_model="fdsc_mc3")
+    pipe.classifiers = {"stella4_xs": SimpleNamespace(reset=lambda: resets.append(1), ready=True)}
+    pipe.settings = SimpleNamespace(violence_model="stella4_xs")
     pipe.decision = ai.FightDecision(0.65)
     pipe.interactions = ai.InteractionEngine()
     pipe.display_ids = {1: 1}; pipe.display_track_memory = {1: 1}; pipe.next_display_id = 5

@@ -21,8 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("video", type=Path, help="Input video path.")
     parser.add_argument(
         "--model",
-        choices=("fdsc_mc3",),
-        default="fdsc_mc3",
+        choices=("stella4_xs",),
+        default="stella4_xs",
         help="Temporal violence model to validate.",
     )
     parser.add_argument(
@@ -88,7 +88,7 @@ def main() -> int:
 
     profile = MODEL_PROFILES[args.model]
     model_paths = {
-        "fdsc_mc3": settings.fdsc_mc3_model_path,
+        "stella4_xs": settings.stella4_xs_model_path,
     }
 
     print("CampusGuard isolated temporal-model validation")

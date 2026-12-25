@@ -154,7 +154,7 @@ class LocalVideoTestDialog(QFrame):
             return
         self._last_pixmap = None
         self.video.clear()
-        self.status.setText("Loading Spontim 1.0 and the production detection pipeline...")
+        self.status.setText("Loading Stella4 XS and the production detection pipeline...")
         self.play_button.setEnabled(False)
         self.stop_button.setEnabled(True)
         self.choose_button.setEnabled(False)

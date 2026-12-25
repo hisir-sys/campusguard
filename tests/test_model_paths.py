@@ -8,11 +8,7 @@ from campusguard.model_paths import with_aliases
 
 
 def test_alias_candidates():
-    assert with_aliases(Path("models/model_16_m3_0.8888.pth")) == [
-        Path("models/model_16_m3_0.8888.pth"),
-        Path("models/fight_mc3_18.pth"),
-    ]
-    assert with_aliases(Path("models/fight_mc3_18.pth")) == [Path("models/fight_mc3_18.pth")]
+    assert with_aliases(Path("models/stella4_xs_v2.onnx")) == [Path("models/stella4_xs_v2.onnx")]
     assert with_aliases(Path("models/yolo11n.pt")) == [Path("models/yolo11n.pt")]
 
 

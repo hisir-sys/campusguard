@@ -29,33 +29,21 @@ class ModelManifest:
 
 
 MODEL_MANIFESTS: dict[str, ModelManifest] = {
-    "fdsc_mc3": ModelManifest(
-        key="fdsc_mc3",
-        name="Spontim 1.0",
-        description="MohamedSebaie FDSC fine-tuned MC3-18 surveillance classifier; published 92.5% top-1 accuracy run.",
-        architecture="mc3",
-        path_setting="fdsc_mc3_model_path",
-        class_labels=("fight", "noFight"),
-        fight_class=0,
-        preprocessing="RGB, 16 frames, 112x112; Kinetics-style normalization",
-        semantic_status="verified",
-        source_note=(
-            "Verified against MohamedSebaie/Fight_Detection_From_Surveillance_Cameras-PyTorch_Project: "
-            "the checkpoint is model_16_m3_0.8888.pth, uses a 16-frame sequence, "
-            "and the project reports a 92.5% top-1 MC3-18 run with 0.90 fight recall."
-        ),
-    ),
-    "r2plus1d": ModelManifest(
-        key="r2plus1d",
-        name="Spontim 3 (R(2+1)D)",
-        description="CampusGuard-trained R(2+1)D-18 fight classifier. Alerted on most cameras in the 10-camera boxing-clip test; no false alarms on the calm test clip.",
-        architecture="r2plus1d",
-        path_setting="r2plus1d_model_path",
+    "stella4_xs": ModelManifest(
+        key="stella4_xs",
+        name="Stella4 XS v2",
+        description="CampusGuard's own X3D-XS fight classifier: about 3 million parameters, runs on a plain CPU.",
+        architecture="x3d_xs_onnx",
+        path_setting="stella4_xs_model_path",
         class_labels=("noFight", "fight"),
         fight_class=1,
-        preprocessing="RGB, 16 consecutive frames, 224x224; ImageNet-style normalisation",
+        preprocessing="RGB, 4 frames 0.4 s apart, squashed to 160x160; (x/255 - 0.45) / 0.225",
         semantic_status="verified",
-        source_note="Trained by the owner (class 1 = fight). Measured on two short clips only; see the model comparison sheet.",
+        source_note=(
+            "Trained by the owner on 5,030 clips (2,515 fight / 2,515 non-fight), 99.2% validation accuracy as "
+            "reported from training. Weights file models/stella4_xs_v2.pt; models/stella4_xs_v2.onnx is the same "
+            "network exported (outputs match to 6e-8). Frame spacing measured on the school test clips."
+        ),
     ),
 }
 

@@ -8,3 +8,4 @@ data/
 temp_fdsc/
 models/*.pt
 campusguard/_build_version.py
+!models/stella4_xs_v2.pt

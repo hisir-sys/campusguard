@@ -469,7 +469,7 @@ class DashboardPage(QWidget):
         self.engine_headline.setText(f"Watching {watching} camera{'' if watching == 1 else 's'}")
         device = self._device_text or str(getattr(settings, "device", "auto")).upper()
         self.engine_sub.setText(f"{status.capitalize()} · {device}")
-        self.engine_values["violence_model"].setText("Spontim 1.0")
+        self.engine_values["violence_model"].setText("Stella4 XS")
         self.engine_values["device"].setText(device)
         self.engine_values["status"].setText(status)
         self.orb.set_running(status in {"ACTIVE", "READY", "PARTIAL"})

@@ -30,7 +30,7 @@ THRESHOLDS = (0.65, 0.75, 0.85, 0.90, 0.95)
 
 
 def score(video: Path, model_path: Path) -> tuple[list[float], float]:
-    classifier = VideoClassifier(MODEL_PROFILES["fdsc_mc3"], str(model_path), torch.device("cpu"), 0.65, lambda *_: None)
+    classifier = VideoClassifier(MODEL_PROFILES["stella4_xs"], str(model_path), torch.device("cpu"), 0.65, lambda *_: None)
     if not classifier.ready:
         raise SystemExit("The fight model could not be loaded: " + str(model_path))
     capture = cv2.VideoCapture(str(video))
@@ -65,7 +65,7 @@ def incidents(scores: list[float], threshold: float, confirm: int) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("videos", nargs="+", type=Path)
-    parser.add_argument("--model", type=Path, default=ROOT / "models" / "model_16_m3_0.8888.pth")
+    parser.add_argument("--model", type=Path, default=ROOT / "models" / "stella4_xs_v2.onnx")
     parser.add_argument("--calm", action="store_true", help="the video has NO fight: report false alarms per hour")
     args = parser.parse_args()
     confirm = AppSettings().alert_confirm_predictions

@@ -35,7 +35,7 @@ class ModelInputAdapter:
     @property
     def span_frames(self) -> int:
         """How many consecutive analysed frames one check looks at."""
-        return self.clip_length * self.frame_step
+        return (self.clip_length - 1) * self.frame_step + 1
 
     @property
     def inference_stride(self) -> int:
@@ -122,52 +122,20 @@ class ModelInputAdapter:
         return tensor
 
 
-KINETICS_MEAN = (0.43216, 0.394666, 0.37645)
-KINETICS_STD = (0.22803, 0.22145, 0.216989)
-
 MODEL_INPUT_ADAPTERS: dict[str, ModelInputAdapter] = {
-    "fdsc_mc3": ModelInputAdapter(
-        key="fdsc_mc3",
-        clip_length=16,
-        input_size=(112, 112),
-        mean=KINETICS_MEAN,
-        std=KINETICS_STD,
-        resize_size=(171, 128),
-        notes=(
-            "FDSC MC3-18 published transform: RGB, resize to 171x128, "
-            "center-crop 112x112, /255, Kinetics-style normalization."
-        ),
+    "stella4_xs": ModelInputAdapter(
+        key="stella4_xs",
+        clip_length=4,
+        input_size=(160, 160),
+        mean=(0.45, 0.45, 0.45),
+        std=(0.225, 0.225, 0.225),
+        notes="X3D-XS: 4 RGB frames, 0.4 s apart (every 6th frame of a 15 fps grid), each squashed to 160x160, "
+              "(x/255 - 0.45) / 0.225. The spacing was chosen by scoring the school's fight and calm clips.",
+        frame_step=6,
+        time_grid_fps=15.0,
+        check_every=8,
     ),
 }
-
-
-# The two newer checkpoints (CampusGuard's own training): 224 px, 0..255 statistics, class 1 = fight.
-IMAGENET_255_MEAN = tuple(v / 255.0 for v in (123.675, 116.28, 103.53))
-IMAGENET_255_STD = tuple(v / 255.0 for v in (58.395, 57.12, 57.375))
-
-MODEL_INPUT_ADAPTERS["slowfast"] = ModelInputAdapter(
-    key="slowfast",
-    clip_length=32,
-    input_size=(224, 224),
-    mean=IMAGENET_255_MEAN,
-    std=IMAGENET_255_STD,
-    notes="SlowFast R50: 32 fast frames at a gap of 2; slow pathway = every 4th fast frame (8 frames). RGB, short side 256, centre crop 224.",
-    resize_short_side=256,
-    frame_step=2,
-    pathway="slowfast",
-    time_grid_fps=15.0,
-)
-MODEL_INPUT_ADAPTERS["r2plus1d"] = ModelInputAdapter(
-    key="r2plus1d",
-    clip_length=16,
-    input_size=(224, 224),
-    mean=IMAGENET_255_MEAN,
-    std=IMAGENET_255_STD,
-    notes="R(2+1)D-18: 16 consecutive frames. RGB, short side 256, centre crop 224.",
-    resize_short_side=256,
-    time_grid_fps=15.0,
-    check_every=16,   # at 224 px one check costs ~5x the old model on a CPU, so windows do not overlap
-)
 
 
 def get_model_input_adapter(key: str) -> ModelInputAdapter:

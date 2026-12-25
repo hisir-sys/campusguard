@@ -136,6 +136,33 @@ class _InferenceWorker:
                 chosen._pending = False
 
 
+class OnnxVideoModel:
+    """A fight classifier run by ONNX Runtime, called like a torch model (tensor in, logits out).
+
+    Plain CPU, no PyTorch needed for the forward pass. ONNX Runtime sessions are safe to call from
+    several threads, so every camera can use one."""
+
+    def __init__(self, path: Path, threads: int = 2) -> None:
+        import onnxruntime as ort
+
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = max(1, threads)
+        options.inter_op_num_threads = 1
+        options.log_severity_level = 3
+        self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+        self.input_name = self.session.get_inputs()[0].name
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        logits = self.session.run(None, {self.input_name: tensor.detach().cpu().numpy().astype(np.float32, copy=False)})[0]
+        return torch.from_numpy(logits)
+
+    def to(self, *_args, **_kwargs) -> "OnnxVideoModel":
+        return self
+
+    def eval(self) -> "OnnxVideoModel":
+        return self
+
+
 class VideoClassifier:
     CLIP_LENGTH = 16
     INFERENCE_STRIDE = 8
@@ -162,6 +189,8 @@ class VideoClassifier:
         self.private = private
         self._own_worker = _InferenceWorker(owner=self) if private else None
         self.profile, self.path, self.device = profile, path, device
+        if profile.architecture.endswith("_onnx"):
+            self.device = torch.device("cpu")          # ONNX Runtime runs this model on the CPU
         self.adapter = get_model_input_adapter(profile.key)
         # Clip geometry comes from the model's own adapter. The old model keeps its legacy values
         # (16 frames, a check every 8 frames, 1.6 s); the newer ones look at longer stretches of video.
@@ -289,6 +318,9 @@ class VideoClassifier:
             self.status(self.profile.key, f"MODEL NOT LOADED — file not found: {path}")
             return
         try:
+            if self.profile.architecture.endswith("_onnx"):
+                self._load_onnx(path)
+                return
             model = self._build_architecture(self.profile.architecture)
 
             checkpoint = self._load_checkpoint(path)
@@ -341,32 +373,27 @@ class VideoClassifier:
             self.status(self.profile.key, f"MODEL NOT LOADED — {error}")
 
 
+    def _load_onnx(self, path: Path) -> None:
+        # With one thread per camera model, a few cores each is plenty; a shared model may use more.
+        cores = os.cpu_count() or 2
+        model = OnnxVideoModel(path, threads=1 if self.private else max(1, min(4, cores // 2)))
+        # Prove the file works and really has two outputs before any camera relies on it.
+        probe = model(torch.zeros((1, 3, self.adapter.clip_length, *self.adapter.input_size[::-1])))
+        if tuple(probe.shape) != (1, self.profile.class_count):
+            raise ValueError(f"model returned {tuple(probe.shape)}, expected (1, {self.profile.class_count})")
+        self.class_count = self.profile.class_count
+        self.model = model
+        self.last_state = "NORMAL"
+        self.status(self.profile.key, f"READY — {self.profile.name}, {self.class_count} classes ({path.name}); fight class={self.fight_class}")
+
     @staticmethod
     def _build_architecture(architecture: str) -> nn.Module:
         """An empty network with a 2-class head, ready to receive a checkpoint."""
-        if architecture == "mc3":
-            from torchvision.models.video import mc3_18
-            return mc3_18(weights=None)
-        if architecture == "r2plus1d":
-            from torchvision.models.video import r2plus1d_18
-            model = r2plus1d_18(weights=None)
-            model.fc = nn.Sequential(nn.Dropout(0.0), nn.Linear(model.fc.in_features, 2))
-            return model
-        if architecture == "slowfast":
-            try:
-                from pytorchvideo.models import hub
-            except ImportError as error:
-                raise ValueError(
-                    "this model needs the 'pytorchvideo' package (pip install pytorchvideo)"
-                ) from error
-            model = hub.slowfast_r50(pretrained=False)
-            model.blocks[-1].proj = nn.Sequential(nn.Dropout(0.0), nn.Linear(model.blocks[-1].proj.in_features, 2))
-            return model
         raise ValueError(f"Unsupported architecture: {architecture}")
 
     @staticmethod
     def _load_checkpoint(path: Path):
-        """Load the trusted Spontim checkpoint with PyTorch's safe unpickler."""
+        """Load the trusted checkpoint with PyTorch's safe unpickler."""
         return torch.load(path, map_location="cpu", weights_only=True)
 
     @staticmethod
@@ -637,7 +664,7 @@ class VideoClassifier:
         """Classify one temporal ROI clip for person-specific attribution."""
         if self.model is None or self.fight_class is None:
             raise ValueError("A loaded classifier with a verified fight-class mapping is required.")
-        if len(frames) < self.CLIP_LENGTH:
-            raise ValueError("A loaded classifier and 16-frame clip are required.")
+        if len(frames) < self.span:
+            raise ValueError(f"A loaded classifier and a clip of {self.span} frames are required.")
         # The model adapter owns color conversion, resizing, and normalization.
-        return self._classify_clip(frames[-self.CLIP_LENGTH:])
+        return self._classify_clip(frames[-self.span:])

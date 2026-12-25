@@ -82,8 +82,8 @@ def _bare_classifier(monkeypatch):
     clf.model, clf.fight_class = object(), 0
     clf.frames, clf.frame_times = [], []
     clf.frame_count, clf.skipped_slow, clf.behind = 0, 0, False
-    from campusguard.model_adapters import get_model_input_adapter
-    clf.adapter = get_model_input_adapter("fdsc_mc3")
+    from campusguard.model_adapters import ModelInputAdapter
+    clf.adapter = ModelInputAdapter(key="legacy", clip_length=16, input_size=(112, 112), mean=(0, 0, 0), std=(1, 1, 1), notes="")
     clf.span, clf.CLIP_LENGTH, clf.INFERENCE_STRIDE = 16, 16, 8
     clf.MAX_CLIP_SECONDS = VideoClassifier.MAX_CLIP_SECONDS
     clf.grid_interval, clf._last_grid_time, clf.since_check = None, None, 0

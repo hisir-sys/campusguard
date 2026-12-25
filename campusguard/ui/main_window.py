@@ -972,7 +972,7 @@ class MainWindow(QMainWindow):
         card, body = make_card("Technical boundaries", icon="activity")
         boundaries = (
             ("Camera layer", "Reads frames and reports connection state, FPS, resolution, and runtime errors."),
-            ("AI layer", "Runs the configured Spontim 1.0 pipeline and reports runtime model status without exposing model-file administration to operators."),
+            ("AI layer", "Runs the configured Stella4 XS pipeline and reports runtime model status without exposing model-file administration to operators."),
             ("Event layer", "Converts stable temporal results into one continuous incident and alert, with linked MP4 evidence."),
             ("Operations layer", "Presents live cameras, incidents, alerts, AI status, system stats, settings, and in-app evidence viewing."),
         )
@@ -1032,7 +1032,7 @@ class MainWindow(QMainWindow):
         tools = (
             ("Camera Manager", "Live operations",
              "Add, test, reconnect, remove, and monitor configured external camera sources."),
-            ("Spontim 1.0", "Temporal detection",
+            ("Stella4 XS", "Temporal detection",
              "Runs the configured fight-classification pipeline on short frame sequences."),
             ("Tracking + Pose", "Context",
              "Combines person tracking and pose information to improve attribution and operator context."),
@@ -1096,7 +1096,7 @@ class MainWindow(QMainWindow):
             ("05", "Pose", "YOLO Pose",
              "Pose keypoints are matched to people and drawn only when their confidence is sufficient."),
             ("06", "Temporal Clip", "16-frame sequence",
-             "Spontim 1.0 evaluates motion over a short sequence instead of treating every frame as a separate event."),
+             "Stella4 XS evaluates motion over a short sequence instead of treating every frame as a separate event."),
             ("07", "Fight Gate", "4 trigger / 6 release",
              "The temporal gate suppresses isolated predictions and latches one continuous detection."),
             ("08", "Incident", "SQLite",
@@ -1124,7 +1124,7 @@ class MainWindow(QMainWindow):
 
         card, body = make_card("Model behavior", icon="cpu")
         note = QLabel(
-            "Spontim 1.0 evaluates a 16-frame temporal sequence. Stable event gating prevents isolated "
+            "Stella4 XS evaluates a short temporal sequence. Stable event gating prevents isolated "
             "predictions from becoming persistent incidents. Confirmed detections are recorded as one MP4 "
             "clip and linked to the incident for operator review."
         )

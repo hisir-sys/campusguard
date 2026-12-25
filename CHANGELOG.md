@@ -1,5 +1,12 @@
 # CampusGuard Desktop — Update Notes
 
+## New fight model: Stella4 XS v2 (replaces all earlier models)
+
+- The app now uses one fight model, **Stella4 XS v2**: your own X3D-XS network (about 3 million parameters), trained on 5,030 clips. It runs on the CPU through ONNX Runtime, about 58 ms per check on a test machine, and needs no GPU.
+- The earlier models (Spontim 1.0 MC3-18, the R(2+1)D model, SlowFast) and their files were removed. Saved settings that named them switch to Stella4 XS automatically.
+- It looks at 4 frames 0.4 s apart. On the school's two test clips every check on the calm clip scored 0.04 or lower, and the fight clip reached 0.97. The alert rules (one check at 0.80 or higher, or two checks above the threshold within 9 seconds) and the 0.65 default threshold are unchanged.
+- `models/` also holds the source weights (`stella4_xs_v2.pt`) and an OpenVINO copy. `scripts/export_stella4_xs.py` rebuilds the ONNX after retraining. The app's start-up check now loads the model and runs one clip, so a broken build is caught.
+
 ## Fewer false alarms: the app learns from "False alarm"
 
 - When you mark alerts from one camera as **False alarm** (3 or more in 3 days, and none confirmed as a real fight), that camera's fight threshold goes up by 3 points automatically. A toast tells you and has **Undo**.

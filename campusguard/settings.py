@@ -42,9 +42,9 @@ def _seconds(value: Any, default: float, low: float, high: float) -> float:
 
 START_PAGES = ("dashboard", "cameras", "incidents", "alerts")
 # Keep in step with MODEL_PROFILES (a test checks this); not imported here so settings stay light.
-VIOLENCE_MODEL_KEYS = ("fdsc_mc3", "r2plus1d")
+VIOLENCE_MODEL_KEYS = ("stella4_xs",)
 # Models removed from the app. A saved setting that still names one moves to its replacement.
-RETIRED_VIOLENCE_MODELS = {"slowfast": "r2plus1d"}
+RETIRED_VIOLENCE_MODELS = {"slowfast": "stella4_xs", "r2plus1d": "stella4_xs", "fdsc_mc3": "stella4_xs"}
 
 
 @dataclass(frozen=True)
@@ -60,10 +60,8 @@ class AppSettings:
     theme: str = "dark"
     detector_model_path: str = "models/yolo11n.pt"
     pose_model_path: str = "models/yolo11n-pose.pt"
-    fdsc_mc3_model_path: str = "models/model_16_m3_0.8888.pth"
-    slowfast_model_path: str = "models/spontim_slowfast.pth"
-    r2plus1d_model_path: str = "models/spontim_r2plus1d.pth"
-    violence_model: str = "fdsc_mc3"
+    stella4_xs_model_path: str = "models/stella4_xs_v2.onnx"
+    violence_model: str = "stella4_xs"
     device: str = "auto"
     fight_positive_class: int = 0
     connection_mode: str = "local"
@@ -128,11 +126,9 @@ class AppSettings:
             theme=candidate.theme if candidate.theme in {"dark", "light"} else "dark",
             detector_model_path=str(candidate.detector_model_path),
             pose_model_path=str(candidate.pose_model_path),
-            fdsc_mc3_model_path=str(candidate.fdsc_mc3_model_path),
-            slowfast_model_path=str(candidate.slowfast_model_path),
-            r2plus1d_model_path=str(candidate.r2plus1d_model_path),
+            stella4_xs_model_path=str(candidate.stella4_xs_model_path),
             # Any of the registered detection models; anything else falls back to the default.
-            violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS else "fdsc_mc3")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
+            violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS else "stella4_xs")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
             device=candidate.device if candidate.device in {"auto", "cpu", "cuda"} else "auto",
             fight_positive_class=0 if int(candidate.fight_positive_class) == 0 else 1,
             connection_mode=candidate.connection_mode if candidate.connection_mode in {"local", "server"} else "local",

@@ -449,9 +449,21 @@ def run_self_check(result_file: str | None) -> int:
     def models() -> None:
         from campusguard.ai_pipeline import resolve_model_path
 
-        for name in ("yolo11n.pt", "yolo11n-pose.pt", "model_16_m3_0.8888.pth"):
+        for name in ("yolo11n.pt", "yolo11n-pose.pt", "stella4_xs_v2.onnx"):
             if not resolve_model_path(f"models/{name}").is_file():
                 raise RuntimeError(f"model {name} not found in the bundle")
+
+        # Load the fight model for real and run one clip through it: catches a build that bundled the file
+        # but not the ONNX Runtime that reads it.
+        import numpy as np
+        import torch
+        from campusguard.model_registry import MODEL_PROFILES, VideoClassifier
+
+        classifier = VideoClassifier(MODEL_PROFILES["stella4_xs"], "models/stella4_xs_v2.onnx",
+                                     torch.device("cpu"), 0.65, lambda *_: None)
+        if not classifier.ready:
+            raise RuntimeError("the Stella4 XS fight model did not load")
+        classifier._classify_clip([np.zeros((90, 160, 3), np.uint8)] * classifier.span)
 
     def ui() -> None:
         import campusguard.ui.main_window  # noqa: F401
