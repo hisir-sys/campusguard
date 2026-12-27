@@ -19,6 +19,7 @@ import torch
 from campusguard.engine.batching import BatchRunner
 from campusguard.model_paths import with_aliases
 from campusguard.storage import application_data_dir
+from campusguard.crowd_flow import CrowdFlow
 from campusguard.model_registry import (
     MODEL_CACHE_LOCK,
     MODEL_PROFILES,
@@ -234,6 +235,11 @@ class FightDecision:
     MIN_TRIGGER_CONFIDENCE = 0.0
     STRONG_SINGLE_CHECK = 0.80
     CONFIRM_WINDOW_SECONDS = 9.0
+    # While most people in the picture are rushing (assembly, dismissal, a corridor emptying), the fight model
+    # is easily fooled, so it must be more certain before it raises an alert.
+    CROWD_STRONG_SINGLE_CHECK = 0.92
+    CROWD_MIN_CONFIRMATIONS = 3
+    CROWD_MIN_THRESHOLD = 0.80
 
     def __init__(self, threshold: float, confirm_predictions: int | None = None) -> None:
         self.threshold = threshold
@@ -243,6 +249,7 @@ class FightDecision:
         self.event_latched = False
         self.normal_release_count = 0
         self.peak_confidence: float | None = None
+        self.crowd = False                                   # set by the pipeline before each update
 
     def set_confirm_predictions(self, count: int) -> None:
         self.confirm = max(2, int(count))
@@ -284,12 +291,15 @@ class FightDecision:
                 return "UPDATE", observed, "HIGH"
             return None
 
-        strong = observed >= self.STRONG_SINGLE_CHECK
-        if not strong and len(self.hits) < self.confirm:
+        strong_at = self.CROWD_STRONG_SINGLE_CHECK if self.crowd else self.STRONG_SINGLE_CHECK
+        confirm = max(self.confirm, self.CROWD_MIN_CONFIRMATIONS) if self.crowd else self.confirm
+        floor = max(float(self.threshold), self.CROWD_MIN_THRESHOLD) if self.crowd else float(self.threshold)
+        strong = observed >= strong_at
+        if not strong and len(self.hits) < confirm:
             return None
 
         rolling = observed if strong else float(np.mean([c for _, c in self.hits]))
-        if rolling < max(float(self.threshold), self.MIN_TRIGGER_CONFIDENCE):
+        if rolling < max(floor, self.MIN_TRIGGER_CONFIDENCE):
             return None
 
         self.event_latched = True
@@ -318,6 +328,7 @@ class VisionPipeline:
         self.analyser_behind = False
         self.coverage_pct = 100
         self.interactions = InteractionEngine()
+        self.crowd_flow = CrowdFlow()
         self.display_ids: dict[int, int] = {}
         self.display_track_memory: dict[int, tuple[tuple[int, int, int, int], int]] = {}
         self.next_display_id = 1
@@ -367,7 +378,9 @@ class VisionPipeline:
     def diagnostics(self) -> dict:
         model = self._selected_model(self.selected_model_key)
         info = model.diagnostics() if model is not None and hasattr(model, "diagnostics") else {}
-        info.update(state=self.last_state, behind=self.analyser_behind, process_fps=round(self.last_process_fps, 1))
+        flow = self.crowd_flow.last
+        info.update(state=self.last_state, behind=self.analyser_behind, process_fps=round(self.last_process_fps, 1),
+                    crowd=flow.kind, people_fast_pct=int(round(100 * flow.fast_fraction)))
         return info
 
     def attach_clip_feed(self, mailbox) -> None:
@@ -561,6 +574,8 @@ class VisionPipeline:
 
         self._note_people(len(people))
         pair_ids = self.interactions.update(people)
+        flow = self.crowd_flow.update(people, perf_counter())
+        self.decision.crowd = flow.crowd
         model_key = self.selected_model_key
         model = self._selected_model(model_key)
         if model is not None and model.ready:
@@ -597,6 +612,7 @@ class VisionPipeline:
                             {
                                 "frame": self.frame_index,
                                 "scope": "scene",
+                                "crowd_flow": flow.kind,
                                 "state": state,
                                 "fight_probability": confidence,
                                 "clip_length": model.CLIP_LENGTH,
@@ -936,6 +952,7 @@ class VisionPipeline:
         self.person_frame_counts.clear()
         self.person_scores.clear()
         self.interactions.pair_history.clear()
+        self.crowd_flow.reset()
         self.decision.reset()
         # A scene cut invalidates the temporal clip as well as tracking state.
         # Never allow frames from the previous scene to contribute to the next

@@ -126,6 +126,7 @@ def test_enter_idle_clears_temporal_state(ai):
     pipe.settings = SimpleNamespace(violence_model="stella4_xs")
     pipe.decision = ai.FightDecision(0.65)
     pipe.interactions = ai.InteractionEngine()
+    pipe.crowd_flow = ai.CrowdFlow()
     pipe.display_ids = {1: 1}; pipe.display_track_memory = {1: 1}; pipe.next_display_id = 5
     pipe.fallback_tracks = {1: 1}; pipe.next_fallback_track_id = -3
     pipe.person_buffers = {1: 1}; pipe.person_frame_counts = {1: 1}; pipe.person_scores = {1: 1}

@@ -1,5 +1,11 @@
 # CampusGuard Desktop — Update Notes
 
+## Fewer false alarms in a rush or mass movement
+
+- The app now notices when most people in view are running or moving fast in the same direction (break, dismissal, a corridor emptying). While that is happening, a fight alert needs stronger proof: one check must reach 92%, or three checks of 80% or more within the usual 9 seconds. Normal rules apply again about 3 seconds after the crowd settles.
+- A real fight with bystanders around is not affected, because people standing or shuffling are not counted as a rush.
+- `detection_diagnostics.csv` has two new columns, `crowd` (rush, flow or blank) and `people_fast_pct`, so you can see when this guard was active.
+
 ## New fight model: Stella4 XS v2 (replaces all earlier models)
 
 - The app now uses one fight model, **Stella4 XS v2**: your own X3D-XS network (about 3 million parameters), trained on 5,030 clips. It runs on the CPU through ONNX Runtime, about 58 ms per check on a test machine, and needs no GPU.
