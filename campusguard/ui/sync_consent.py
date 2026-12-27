@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""One-time notice and choice before this PC sends anything to the CampusGuard website account."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""One-time notice and choice before this PC sends anything to the Retra website account."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class SyncConsentDialog(QDialog):
         super().__init__(parent)
         self.choice = "off"
         self.setObjectName("syncConsent")
-        self.setWindowTitle("CampusGuard — Account sync")
+        self.setWindowTitle("Retra — Account sync")
         self.setModal(True)
         self.setFixedWidth(500)
         self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
@@ -37,13 +37,13 @@ class SyncConsentDialog(QDialog):
         root.setContentsMargins(32, 30, 32, 24)
         root.setSpacing(0)
 
-        title = QLabel("Show this PC on your CampusGuard account?")
+        title = QLabel("Show this PC on your Retra account?")
         title.setObjectName("syncTitle")
         title.setWordWrap(True)
         root.addWidget(title)
         root.addSpacing(10)
         intro = QLabel(
-            "CampusGuard can send a small summary to your website account, so you can check on "
+            "Retra can send a small summary to your website account, so you can check on "
             "your campus from anywhere. It is optional, and nothing is sent until you choose."
         )
         intro.setObjectName("syncBody")

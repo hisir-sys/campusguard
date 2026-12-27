@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Stops Windows from going to sleep while CampusGuard is watching cameras.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Stops Windows from going to sleep while Retra is watching cameras.
 
 A sleeping PC watches nothing. On Windows this asks the system to stay awake (the screen may
 still turn off). A laptop with its lid closed can still sleep depending on the power plan:

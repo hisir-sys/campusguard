@@ -1,6 +1,6 @@
 # Developer guide
 
-Setup, configuration and internals for people running CampusGuard from source.
+Setup, configuration and internals for people running Retra from source.
 
 ## Windows requirements
 
@@ -43,7 +43,7 @@ version, then install the remaining packages from `requirements.txt`.
 ## Configure cameras
 
 1. Open **Cameras → Add camera**.
-2. Enter a name, source type, and source address. CampusGuard does not select
+2. Enter a name, source type, and source address. Retra does not select
    or invent a camera source.
 3. If the camera requires authentication, use the separate username and
    password fields. Passwords are masked and saved through the Windows
@@ -88,7 +88,7 @@ The app starts without the YOLO weights. Missing or incompatible files are repor
 - **Camera offline:** verify the source URL, network access, camera account,
   and OpenCV backend. Use **Test Connection** before saving.
 - **Credential vault error:** check that Windows Credential Manager is
-  available to the Windows user running CampusGuard.
+  available to the Windows user running Retra.
 - **CUDA unavailable:** choose **Auto** or **CPU**, or install a compatible
   CUDA-enabled PyTorch/torchvision pair.
 - **Model not loaded:** verify the selected file exists and matches the

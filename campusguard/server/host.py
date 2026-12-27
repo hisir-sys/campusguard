@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Headless CampusGuard server: runs every camera, records incidents, serves the API."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Headless Retra server: runs every camera, records incidents, serves the API."""
 from __future__ import annotations
 
 import logging
@@ -96,7 +96,7 @@ class ServerHost:
         self.started_at = time.time()
         self.last_retention: dict = {}
         self.sync = SyncFacade(
-            repository, config.server_id or "unnamed-server", config.server_name or "CampusGuard server",
+            repository, config.server_id or "unnamed-server", config.server_name or "Retra server",
             config.school_id or school_id or "school-unknown", VERSION, lambda: self.config.peers,
         )
         self.peer_sync: PeerSync | None = None
@@ -325,7 +325,7 @@ class ServerHost:
         if self.free_slots() <= 0:
             raise ApiError(
                 409,
-                f"This server is full ({self.camera_capacity} cameras). Add another CampusGuard server for "
+                f"This server is full ({self.camera_capacity} cameras). Add another Retra server for "
                 f"more cameras, or raise the limit with --max-cameras if the machine can take it.",
             )
         camera = self.repository.add_camera(new.name, new.source_type, new.address, new.ai_enabled)
@@ -662,12 +662,12 @@ def run_server(host_override: str | None = None, port_override: int | None = Non
     app.setApplicationName("CampusGuard")
     data_dir = application_data_dir()
     configure_logging(data_dir)
-    log.info("CampusGuard server %s starting", VERSION)
+    log.info("Retra server %s starting", VERSION)
 
     # The same website account / approval rules as the desktop app apply.
     session = auth.resume()
     if session is None:
-        log.error("Not signed in. Run `CampusGuard.exe --server-login` once as this Windows user, then start the server again.")
+        log.error("Not signed in. Run `Retra.exe --server-login` once as this Windows user, then start the server again.")
         return EXIT_NOT_SIGNED_IN
     log.info("signed in as %s", session.email)
 

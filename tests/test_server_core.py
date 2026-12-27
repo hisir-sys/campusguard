@@ -197,10 +197,10 @@ def test_csv_import_existing_duplicates_header_and_limits():
 
 # ---------------------------------------------------------------- scheduled task
 def test_task_xml_is_well_formed_and_escapes():
-    xml = build_task_xml(r"C:\Program Files\CampusGuard\CampusGuard.exe", "--server", r"SCHOOL\a&b")
+    xml = build_task_xml(r"C:\Program Files\Retra\Retra.exe", "--server", r"SCHOOL\a&b")
     root = ET.fromstring(xml.replace('encoding="UTF-16"', ""))
     ns = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
-    assert root.find(".//t:Exec/t:Command", ns).text.endswith("CampusGuard.exe")
+    assert root.find(".//t:Exec/t:Command", ns).text.endswith("Retra.exe")
     assert root.find(".//t:Exec/t:Arguments", ns).text == "--server"
     assert root.find(".//t:Principal/t:UserId", ns).text == r"SCHOOL\a&b"
     assert root.find(".//t:RestartOnFailure/t:Count", ns).text == "999"

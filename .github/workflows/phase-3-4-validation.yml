@@ -1,4 +1,4 @@
-name: CampusGuard Phase 3-4 Validation
+name: Retra Phase 3-4 Validation
 
 on:
   push:
@@ -75,23 +75,23 @@ jobs:
           python -m pip install pyinstaller pillow
           python scripts/generate_app_icon.py
           if (-not (Test-Path "models")) { New-Item -ItemType Directory -Force models | Out-Null }
-          python -m PyInstaller --noconfirm --clean CampusGuard.spec
+          python -m PyInstaller --noconfirm --clean Retra.spec
 
       - name: Verify and smoke-test desktop app bundle
         shell: pwsh
         run: |
-          $exe = "dist\CampusGuard\CampusGuard.exe"
-          if (-not (Test-Path $exe)) { throw "CampusGuard.exe was not produced." }
+          $exe = "dist\Retra\Retra.exe"
+          if (-not (Test-Path $exe)) { throw "Retra.exe was not produced." }
           $size = (Get-Item $exe).Length
-          Write-Host "CampusGuard.exe size: $size bytes"
+          Write-Host "Retra.exe size: $size bytes"
           if ($size -lt 100000) { throw "Desktop executable is unexpectedly small." }
           $out = Join-Path $env:RUNNER_TEMP "campusguard-selfcheck.txt"
           Remove-Item $out -ErrorAction SilentlyContinue
           $p = Start-Process -FilePath $exe -ArgumentList "--self-check", "`"$out`"" -PassThru
-          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "CampusGuard.exe self-check timed out." }
-          if (-not (Test-Path $out)) { throw "CampusGuard.exe did not write self-check results." }
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "Retra.exe self-check timed out." }
+          if (-not (Test-Path $out)) { throw "Retra.exe did not write self-check results." }
           Get-Content $out | Write-Host
-          if (-not ((Get-Content $out -Raw).StartsWith("OK"))) { throw "CampusGuard.exe failed its packaged self-check." }
+          if (-not ((Get-Content $out -Raw).StartsWith("OK"))) { throw "Retra.exe failed its packaged self-check." }
 
       - name: Build dedicated school-server installer
         shell: pwsh
@@ -103,29 +103,29 @@ jobs:
             choco install innosetup -y --no-progress
           }
           if (-not (Test-Path $iscc)) { throw "Inno Setup was not found." }
-          & $iscc "/DAppVersion=0.$env:APP_VERSION" "installer\CampusGuardServer.iss"
-          if ($LASTEXITCODE -ne 0) { throw "CampusGuard Server installer compilation failed." }
-          $installer = "dist\CampusGuard-Server-Setup.exe"
-          if (-not (Test-Path $installer)) { throw "CampusGuard-Server-Setup.exe was not produced." }
+          & $iscc "/DAppVersion=0.$env:APP_VERSION" "installer\RetraServer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Retra Server installer compilation failed." }
+          $installer = "dist\Retra-Server-Setup.exe"
+          if (-not (Test-Path $installer)) { throw "Retra-Server-Setup.exe was not produced." }
           $size = (Get-Item $installer).Length
-          Write-Host "CampusGuard Server installer size: $size bytes"
+          Write-Host "Retra Server installer size: $size bytes"
           if ($size -lt 1000000) { throw "Server installer is unexpectedly small." }
-          (Get-FileHash $installer -Algorithm SHA256).Hash | Set-Content "dist\CampusGuard-Server-Setup.sha256"
+          (Get-FileHash $installer -Algorithm SHA256).Hash | Set-Content "dist\Retra-Server-Setup.sha256"
 
       - name: Upload server installer artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CampusGuard-Server-Installer
+          name: Retra-Server-Installer
           path: |
-            dist/CampusGuard-Server-Setup.exe
-            dist/CampusGuard-Server-Setup.sha256
+            dist/Retra-Server-Setup.exe
+            dist/Retra-Server-Setup.sha256
           if-no-files-found: warn
 
       - name: Upload UI render screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CampusGuard-Phase-3-4-UI-Renders
+          name: Retra-Phase-3-4-UI-Renders
           path: artifacts/ui-renders/*.png
           if-no-files-found: warn

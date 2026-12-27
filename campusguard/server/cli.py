@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Command-line entry points for server mode (used by main.py)."""
 from __future__ import annotations
 
@@ -77,10 +77,10 @@ def _server_login_gui() -> int:
                 event.accept()
 
     dialog = LoginDialog()
-    dialog.setWindowTitle("CampusGuard server sign-in")
+    dialog.setWindowTitle("Retra server sign-in")
     dialog.setMinimumWidth(420)
     layout = QVBoxLayout(dialog)
-    layout.addWidget(QLabel("Sign in with the CampusGuard website account approved for this school."))
+    layout.addWidget(QLabel("Sign in with the Retra website account approved for this school."))
     form = QFormLayout()
     email_input = QLineEdit()
     email_input.setPlaceholderText("name@school.org")
@@ -176,10 +176,10 @@ def _show_token_gui() -> int:
     try:
         config = load_config(application_data_dir())
     except Exception as error:
-        QMessageBox.critical(None, "CampusGuard token unavailable", str(error))
+        QMessageBox.critical(None, "Retra token unavailable", str(error))
         return 1
     dialog = QDialog()
-    dialog.setWindowTitle("CampusGuard server access token")
+    dialog.setWindowTitle("Retra server access token")
     dialog.setMinimumWidth(560)
     layout = QVBoxLayout(dialog)
     layout.addWidget(QLabel(
@@ -344,7 +344,7 @@ def server_status() -> int:
     try:
         config = load_config(application_data_dir())
     except Exception as error:
-        QMessageBox.critical(None, "CampusGuard server status", str(error))
+        QMessageBox.critical(None, "Retra server status", str(error))
         return 1
     from campusguard.server.status_window import ServerStatusWindow
     window = ServerStatusWindow(config, config.token)
@@ -356,7 +356,7 @@ def build_task_xml(command: str, arguments: str, user: str) -> str:
     """Windows Task Scheduler definition: start at boot, restart if it stops."""
     return f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>CampusGuard analysis server</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Retra analysis server</Description></RegistrationInfo>
   <Triggers>
     <BootTrigger><Delay>PT30S</Delay></BootTrigger>
   </Triggers>
@@ -399,7 +399,7 @@ def server_login() -> int:
 
     if sys.stdin is None or sys.stdout is None:
         return _server_login_gui()
-    print("CampusGuard server sign-in (use the account approved on the website).")
+    print("Retra server sign-in (use the account approved on the website).")
     email = input("Email: ").strip()
     password = getpass.getpass("Password: ")
     try:

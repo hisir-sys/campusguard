@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Incident footage players: the full-screen viewer and the inline player of the side panel."""
 from __future__ import annotations
 
@@ -179,7 +179,7 @@ class FootagePlayerDialog(QWidget):
         if capture is None or not capture.isOpened():
             if capture is not None:
                 capture.release()
-            self.video.setText("CampusGuard could not decode this saved footage.")
+            self.video.setText("Retra could not decode this saved footage.")
             return
 
         fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)

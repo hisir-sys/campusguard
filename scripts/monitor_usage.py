@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Log how much CPU and memory CampusGuard (and the whole PC) uses, every few seconds, to a CSV.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Log how much CPU and memory Retra (and the whole PC) uses, every few seconds, to a CSV.
 
     pip install psutil
     python scripts/monitor_usage.py --seconds 600 --output usage.csv

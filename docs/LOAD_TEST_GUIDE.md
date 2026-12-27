@@ -1,4 +1,4 @@
-# Test CampusGuard with 50 fake cameras on one PC
+# Test Retra with 50 fake cameras on one PC
 
 Goal: find out how many cameras a school's ordinary PC can handle, before you promise anything.
 
@@ -12,7 +12,7 @@ feeds use some CPU themselves, so the result is slightly pessimistic.
 2. **FFmpeg**: `winget install Gyan.FFmpeg`, then open a NEW terminal. Check: `ffmpeg -version`.
 3. **MediaMTX** (a small RTSP server): download the Windows amd64 zip from the bluenviron/mediamtx GitHub
    "Releases" page, extract it, keep `mediamtx.exe`.
-4. Copy `scripts/fake_cameras.py` and `scripts/monitor_usage.py` from the CampusGuard repo to a folder, e.g. `C:\loadtest`.
+4. Copy `scripts/fake_cameras.py` and `scripts/monitor_usage.py` from the Retra repo to a folder, e.g. `C:\loadtest`.
 5. `pip install psutil` (only for the usage logger).
 
 ## 2. Make two test clips
@@ -32,7 +32,7 @@ Defaults: 640x360 at 15 fps, no audio, like a camera sub-stream. Use `--size 960
    It prints "50 feeds live". If it says feeds stopped, MediaMTX is not running.
 3. Check one: VLC -> Media -> Open Network Stream -> `rtsp://127.0.0.1:8554/cam_1`.
 
-## 4. Prepare CampusGuard so the test is safe
+## 4. Prepare Retra so the test is safe
 - **Turn on Silent test mode** (Settings > Phone alerts > "Silent test mode"). The app still detects and records
   everything, so the load is real, but it sends no pop-up, sound, phone alert or push. Also clear the alert numbers
   if this PC has been used for real alerts. Use a laptop that is not the school's live system.
@@ -49,7 +49,7 @@ Defaults: 640x360 at 15 fps, no audio, like a camera sub-stream. Use `--size 960
     python fake_cameras.py csv --count 25 --output cams25.csv
     python fake_cameras.py csv --count 50 --output cams50.csv
 
-In CampusGuard: **Cameras -> Import CSV -> cams10.csv -> Import**. Wait until the cameras show as connected, then
+In Retra: **Cameras -> Import CSV -> cams10.csv -> Import**. Wait until the cameras show as connected, then
 measure (step 6). Then import `cams25.csv` (cameras already added are skipped, only the new ones are added), measure
 again, then `cams50.csv`.
 
@@ -58,7 +58,7 @@ In another terminal:
 
     python monitor_usage.py --seconds 300 --output usage_25_calm.csv
 
-Also watch Task Manager (Ctrl+Shift+Esc) -> Performance. Note: CampusGuard decodes video on the **CPU**, so the
+Also watch Task Manager (Ctrl+Shift+Esc) -> Performance. Note: Retra decodes video on the **CPU**, so the
 integrated-GPU graph may stay near zero. That is normal; the CPU and RAM numbers are what matter.
 
 Fill in a table like this:
@@ -91,13 +91,13 @@ Delete the test cameras and incidents afterwards.
 The largest camera count that passes the **fight (worst case)** row is the number to put in the contract for that PC.
 
 ## 9. Clean up
-Ctrl+C the feeds, close MediaMTX, delete the test cameras in CampusGuard, and keep `usage_*.csv` as your evidence.
+Ctrl+C the feeds, close MediaMTX, delete the test cameras in Retra, and keep `usage_*.csv` as your evidence.
 
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
 | `ffmpeg` not recognised | Open a new terminal after installing; check PATH |
 | Feeds stop straight away | MediaMTX is not running, or port 8554 is blocked by the firewall |
-| CampusGuard cameras stay "connecting" | Use `rtsp://127.0.0.1:8554/cam_N` (not a different port); check VLC opens the same URL |
+| Retra cameras stay "connecting" | Use `rtsp://127.0.0.1:8554/cam_N` (not a different port); check VLC opens the same URL |
 | Video stutters in VLC with 50 feeds | The PC is already overloaded; run the feeds on a second computer |
 | Few cameras connect, others fail | Start feeds with a larger `--stagger 0.3` |

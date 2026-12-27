@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ from campusguard.settings import AppSettings
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run the complete CampusGuard vision pipeline against a local video."
+        description="Run the complete Retra vision pipeline against a local video."
     )
     parser.add_argument("video", type=Path, help="Input video path.")
     parser.add_argument(
@@ -84,7 +84,7 @@ def main() -> int:
         status_messages[component] = message
         print(f"[{component}] {message}")
 
-    print("CampusGuard full-pipeline validation")
+    print("Retra full-pipeline validation")
     print(f"Video : {args.video}")
     print(f"Model : {args.model}")
     print(f"Device: {args.device}")

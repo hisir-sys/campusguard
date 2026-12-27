@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Small local status window for a headless CampusGuard server."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Small local status window for a headless Retra server."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -43,12 +43,12 @@ class ServerStatusWindow(QWidget):
         self.config = config
         self.token = token
         self._worker: _StatusPoll | None = None
-        self.setWindowTitle("CampusGuard Server Status")
+        self.setWindowTitle("Retra Server Status")
         self.setMinimumSize(460, 280)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(14)
-        title = QLabel("CampusGuard Server")
+        title = QLabel("Retra Server")
         title.setStyleSheet("font-size: 18px; font-weight: 800;")
         layout.addWidget(title)
         self.state = QLabel("Checking the local server…")
@@ -90,7 +90,7 @@ class ServerStatusWindow(QWidget):
     def _on_result(self, result):
         data = result["status"]
         counts = data.get("cameras", {})
-        self.state.setText(f"Running · {data.get('version', 'CampusGuard')} · uptime {data.get('uptime_seconds', 0)} seconds")
+        self.state.setText(f"Running · {data.get('version', 'Retra')} · uptime {data.get('uptime_seconds', 0)} seconds")
         self.counts.setText(
             f"Cameras: {counts.get('total', 0)} total · {counts.get('ok', 0)} ok · "
             f"{counts.get('stalled', 0)} stalled · {counts.get('offline', 0)} offline · "
@@ -101,7 +101,7 @@ class ServerStatusWindow(QWidget):
     def _on_error(self, message: str):
         self.state.setText(f"Server is not reachable: {message}")
         self.counts.setText("Camera health is unavailable until the server responds.")
-        self.last_error.setText("Last error: check the server.log file in the CampusGuard app-data folder.")
+        self.last_error.setText("Last error: check the server.log file in the Retra app-data folder.")
 
     def _on_finished(self):
         worker, self._worker = self._worker, None

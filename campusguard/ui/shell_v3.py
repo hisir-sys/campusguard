@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """v3 shell pieces: the page header with its four actions, and the Ctrl K command palette."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ PAGE_TITLES: dict[str, tuple[str, str]] = {
     "alerts": ("Alerts", "Alerts raised on this server and on the other servers of the school"),
     "settings": ("Settings", "Detection, alerts, appearance and connection"),
     "server-viewer": ("School server", "Cameras, incidents and alerts of the connected school server"),
-    "services": ("Services", "What CampusGuard runs for the school"),
+    "services": ("Services", "What Retra runs for the school"),
     "about": ("About", "The product, the people and the promise"),
     "tools": ("Tools", "The technology behind detection, tracking and alerts"),
     "how-it-works": ("How it works", "From camera frame to phone alert"),

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Small built-in SVG line-icon set, tinted to match the current theme.
 
 No image files are needed: every icon is a few lines of SVG drawn here.
@@ -168,7 +168,7 @@ def _asset_root() -> Path:
 
 @lru_cache(maxsize=16)
 def logo_pixmap(size: int) -> QPixmap:
-    """The CampusGuard logo (assets/campusguard-eye.svg) rendered crisply at ``size`` px."""
+    """The Retra logo (assets/campusguard-eye.svg) rendered crisply at ``size`` px."""
     ratio = _device_ratio()
     pixels = max(1, int(round(size * ratio)))
     pixmap = QPixmap(pixels, pixels)

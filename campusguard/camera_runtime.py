@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import threading
@@ -40,7 +40,7 @@ from campusguard.sources import build_capture_source  # noqa: E402,F401
 
 
 def enumerate_local_cameras(max_devices: int = 80) -> list[dict[str, object]]:
-    """Probe Windows camera device indexes that CampusGuard can actually open.
+    """Probe Windows camera device indexes that Retra can actually open.
 
     OpenCV does not expose friendly Windows device names, so the UI uses the
     stable device index plus the capture backend that successfully opened it.

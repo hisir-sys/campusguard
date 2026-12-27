@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Tells a rush of people from a fight, using how the tracked people MOVE across the picture.
 
 A fight model looks at motion and shapes, and a crowd running for the gate (assembly, dismissal, a bell,

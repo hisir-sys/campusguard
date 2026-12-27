@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import dataclasses
@@ -87,7 +87,7 @@ class SettingsPage(QWidget):
         header.addWidget(
             make_page_title(
                 "System settings",
-                "Configure detection, camera behavior, compute resources, and the CampusGuard appearance.",
+                "Configure detection, camera behavior, compute resources, and the Retra appearance.",
             ),
             1,
         )
@@ -132,7 +132,7 @@ class SettingsPage(QWidget):
         # ------------------------------------------------------------------
         ai_section = SettingsSection(
             "AI engine",
-            "Control the live detection pipeline and how aggressively CampusGuard reacts to detected activity.",
+            "Control the live detection pipeline and how aggressively Retra reacts to detected activity.",
         )
 
         form = QFormLayout()
@@ -215,7 +215,7 @@ class SettingsPage(QWidget):
         # ------------------------------------------------------------------
         appearance_section = SettingsSection(
             "Appearance",
-            "Choose the visual theme used across the CampusGuard desktop interface.",
+            "Choose the visual theme used across the Retra desktop interface.",
         )
 
         theme_row = QHBoxLayout()
@@ -342,7 +342,7 @@ class SettingsPage(QWidget):
         )
         self.silent_mode_toggle.setChecked(settings.silent_mode)
         self.silent_report_button = QPushButton("What did silent mode catch?")
-        self.keep_awake_toggle = QCheckBox("Keep this PC awake while CampusGuard runs (a sleeping PC watches nothing)")
+        self.keep_awake_toggle = QCheckBox("Keep this PC awake while Retra runs (a sleeping PC watches nothing)")
         self.keep_awake_toggle.setChecked(settings.keep_awake)
         for label, widget in (
             ("Silent mode", self.silent_mode_toggle),
@@ -512,7 +512,7 @@ class SettingsPage(QWidget):
 
         update_section = SettingsSection(
             "Updates",
-            "CampusGuard checks for a new version every time it starts and asks before installing.",
+            "Retra checks for a new version every time it starts and asks before installing.",
         )
         update_row = QHBoxLayout()
         self.update_status_label = QLabel(
@@ -534,7 +534,7 @@ class SettingsPage(QWidget):
         privacy_form.setHorizontalSpacing(24)
         privacy_form.setVerticalSpacing(14)
         self._cloud_sync_value = settings.cloud_sync
-        self.cloud_sync_toggle = QCheckBox("Show this PC's summary on my CampusGuard website account")
+        self.cloud_sync_toggle = QCheckBox("Show this PC's summary on my Retra website account")
         self.cloud_sync_toggle.setChecked(settings.cloud_sync == "on")
         self.cloud_sync_toggle.toggled.connect(self._cloud_sync_toggled)
         self.cloud_sync_note = QLabel(
@@ -575,7 +575,7 @@ class SettingsPage(QWidget):
 
         account_section = SettingsSection(
             "Your account",
-            "Shared with the CampusGuard website and phone app: change it in any of them and it updates everywhere.",
+            "Shared with the Retra website and phone app: change it in any of them and it updates everywhere.",
         )
         account_form = QFormLayout()
         account_form.setHorizontalSpacing(24)
@@ -734,7 +734,7 @@ class SettingsPage(QWidget):
             answer = QMessageBox.question(
                 self,
                 "Delete older items?",
-                f"CampusGuard will permanently delete {what} older than {combo.currentText().lower()}. "
+                f"Retra will permanently delete {what} older than {combo.currentText().lower()}. "
                 "This cannot be undone.\n\nContinue?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,

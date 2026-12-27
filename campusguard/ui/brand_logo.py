@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""CampusGuard logo: three rounded pills and a dot, drawn in code so it is sharp at any size.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Retra logo: three rounded pills and a dot, drawn in code so it is sharp at any size.
 
 LogoMark   - the static mark for the app chrome.
 LogoReveal - the launch animation: the pills slide in, the dot pops and ripples, the wordmark
@@ -165,7 +165,7 @@ class LogoReveal(QWidget):
     and a thin bar fills (0.5 s to 3.3 s). After DURATION it is simply held."""
 
     DURATION = 3.4
-    WORDMARK = "CampusGuard"
+    WORDMARK = "Retra"
     TAGLINE = "AI FIGHT DETECTION"
 
     def __init__(self, parent: QWidget | None = None, size: int = 120) -> None:

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Turn a trained Stella4 XS weights file (.pt) into the single-file ONNX the app runs.
 
     pip install pytorchvideo onnx

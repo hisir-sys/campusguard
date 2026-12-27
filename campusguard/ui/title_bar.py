@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Themed window title bar (replaces the native Windows caption).
 
 Drag to move (Windows snap works through ``startSystemMove``), double-click to
@@ -63,7 +63,7 @@ class _CaptionButton(QAbstractButton):
 
 
 class TitleBar(QWidget):
-    def __init__(self, window: QWidget, title: str = "CampusGuard", subtitle: str = "") -> None:
+    def __init__(self, window: QWidget, title: str = "Retra", subtitle: str = "") -> None:
         super().__init__(window)
         self._window = window
         self.setObjectName("titleBar")

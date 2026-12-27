@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Decides when to tell the IT contacts about a problem (offline cameras, low disk).
 
 Pure logic, driven by the server's HealthTracker snapshot, so it can be tested with a fake clock.
@@ -83,7 +83,7 @@ class HealthWatch:
             if len(labels) >= GROUP_AT:
                 notices.append(Notice(
                     "camera_offline",
-                    f"CampusGuard{self._where()}: {len(labels)} cameras offline",
+                    f"Retra{self._where()}: {len(labels)} cameras offline",
                     f"{len(labels)} of {total} cameras have had no picture for over {minutes} min. "
                     f"This usually means a network switch, cable or recorder problem, not the cameras themselves. "
                     f"Affected: {_names(labels)}.",
@@ -91,14 +91,14 @@ class HealthWatch:
             else:
                 notices.append(Notice(
                     "camera_offline",
-                    f"CampusGuard{self._where()}: camera offline",
+                    f"Retra{self._where()}: camera offline",
                     f"No picture for over {minutes} min from: {_names(labels)}. Fights there are not being watched.",
                 ))
         if recovered:
             labels = sorted(recovered)
             notices.append(Notice(
                 "cameras_recovered",
-                f"CampusGuard{self._where()}: back online",
+                f"Retra{self._where()}: back online",
                 f"{len(labels)} camera{'s are' if len(labels) != 1 else ' is'} working again: {_names(labels)}.",
             ))
 
@@ -107,14 +107,14 @@ class HealthWatch:
                 self._disk_low = True
                 notices.append(Notice(
                     "disk_low",
-                    f"CampusGuard{self._where()}: disk space low",
+                    f"Retra{self._where()}: disk space low",
                     f"Only {disk_free_gb:.0f} GB free where incident clips are saved. "
                     f"Old clips will be removed first, but free some space soon.",
                 ))
             elif self._disk_low and disk_free_gb >= self.min_free_gb * 1.2:
                 self._disk_low = False
                 notices.append(Notice(
-                    "disk_ok", f"CampusGuard{self._where()}: disk space OK",
+                    "disk_ok", f"Retra{self._where()}: disk space OK",
                     f"{disk_free_gb:.0f} GB free again.",
                 ))
         return notices

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Learns from "False alarm" marks: a camera that keeps crying wolf gets a slightly higher threshold.
 
 Pure logic so it can be tested without the interface. It only ever RAISES a threshold, in small steps,

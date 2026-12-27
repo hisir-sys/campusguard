@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from campusguard.ai_pipeline import VisionPipeline
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Benchmark CampusGuard AI on a local video."
+        description="Benchmark Retra AI on a local video."
     )
 
     parser.add_argument(
@@ -76,7 +76,7 @@ def main() -> int:
     last_reported_confidence: float | None = None
 
     print()
-    print("Starting CampusGuard AI benchmark...")
+    print("Starting Retra AI benchmark...")
     print()
 
     while frames < args.max_frames:
@@ -166,7 +166,7 @@ def main() -> int:
 
     print()
     print("=" * 64)
-    print("CampusGuard AI benchmark")
+    print("Retra AI benchmark")
     print("=" * 64)
 
     print(f"Model: {args.model}")

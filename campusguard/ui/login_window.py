@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""CampusGuard sign-in window, shown before any camera or AI work starts."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Retra sign-in window, shown before any camera or AI work starts."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class LoginDialog(QDialog):
         self._reset_mode = False
 
         self.setObjectName("loginDialog")
-        self.setWindowTitle("CampusGuard — Sign in")
+        self.setWindowTitle("Retra — Sign in")
         self.setWindowIcon(self._app_icon())
         self.setModal(True)
         screen = QGuiApplication.primaryScreen()
@@ -75,7 +75,7 @@ class LoginDialog(QDialog):
         brand = QHBoxLayout()
         brand.setSpacing(12)
         brand.addWidget(LogoMark(size=36), 0, Qt.AlignmentFlag.AlignVCenter)
-        wordmark = QLabel("CampusGuard")
+        wordmark = QLabel("Retra")
         wordmark.setObjectName("loginWordmark")
         brand.addWidget(wordmark, 1, Qt.AlignmentFlag.AlignVCenter)
         aside.addLayout(brand)
@@ -85,7 +85,7 @@ class LoginDialog(QDialog):
         headline.setWordWrap(True)
         aside.addWidget(headline)
         aside.addSpacing(12)
-        lede = QLabel("CampusGuard watches your existing CCTV and tells the right person, quickly.")
+        lede = QLabel("Retra watches your existing CCTV and tells the right person, quickly.")
         lede.setObjectName("loginLede")
         lede.setWordWrap(True)
         aside.addWidget(lede)

@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for the CampusGuard Windows app (onedir).
+"""PyInstaller spec for the Retra Windows app (onedir).
 
 Same packages as before, but trimmed: only the Qt modules the app imports are
 bundled, build-only files (headers, import libraries, cmake) are dropped, and
@@ -68,7 +68,7 @@ a = Analysis(
 before = len(a.datas) + len(a.binaries)
 a.datas = [entry for entry in a.datas if keep(entry)]
 a.binaries = [entry for entry in a.binaries if keep(entry)]
-print(f"CampusGuard.spec: dropped {before - len(a.datas) - len(a.binaries)} build-only/duplicate files")
+print(f"Retra.spec: dropped {before - len(a.datas) - len(a.binaries)} build-only/duplicate files")
 
 pyz = PYZ(a.pure)
 
@@ -77,7 +77,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="CampusGuard",
+    name="Retra",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -92,5 +92,5 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="CampusGuard",
+    name="Retra",
 )

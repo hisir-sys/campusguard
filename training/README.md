@@ -1,6 +1,6 @@
 # Training the fight model
 
-`fightkit.py` trains CampusGuard's own fight model (MC3-18, 16 frames at 15 fps, 112x112) from your videos and writes a file the app loads directly. `train_fight_model.ipynb` runs it on Google Colab's free GPU.
+`fightkit.py` trains Retra's own fight model (MC3-18, 16 frames at 15 fps, 112x112) from your videos and writes a file the app loads directly. `train_fight_model.ipynb` runs it on Google Colab's free GPU.
 
 Why: the current checkpoint is someone else's published file, and it raises false alarms on calm classroom footage. A model trained on footage like the school's own cameras, with plenty of "nothing happening" video, fixes both.
 

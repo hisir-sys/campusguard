@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Build identity for CampusGuard.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Build identity for Retra.
 
 Local/source runs use "dev". The Windows release workflow injects a numeric
 build version through the CAMPUSGUARD_VERSION environment variable.
@@ -13,6 +13,6 @@ except ImportError:
     _BAKED_VERSION = ""
 
 BUILD_VERSION = _BAKED_VERSION or os.environ.get("CAMPUSGUARD_VERSION", "dev")
-APP_NAME = "CampusGuard"
+APP_NAME = "Retra"
 GITHUB_REPOSITORY = "hisir-sys/campusguard"
 RELEASE_TAG = "latest"

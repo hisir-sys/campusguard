@@ -1,6 +1,6 @@
-# CampusGuard in a multi-building school
+# Retra in a multi-building school
 
-CampusGuard is the AI layer on top of the school's existing cameras and recorder. It does not replace
+Retra is the AI layer on top of the school's existing cameras and recorder. It does not replace
 the recorder: it keeps a few seconds of video per camera in memory and saves a clip only when a fight
 is detected.
 
@@ -16,15 +16,15 @@ is detected.
 
 For per-building servers, give every server the same head number and its own building's numbers:
 
-    CampusGuard.exe --configure-server --server-name "Building A" --max-cameras 150 ^
+    Retra.exe --configure-server --server-name "Building A" --max-cameras 150 ^
       --alert-numbers "98xxxxxxxx" --building-numbers "Building A: 97xxxxxxxx, 96xxxxxxxx" ^
       --health-numbers "95xxxxxxxx" --whatsapp-mode cloud --whatsapp-phone-id ... --whatsapp-token ...
 
-Then start it with `CampusGuard.exe --server`. Set each camera's `group` to the building name exactly as written in `--building-numbers`.
+Then start it with `Retra.exe --server`. Set each camera's `group` to the building name exactly as written in `--building-numbers`.
 
 ## Camera streams
 
-Point CampusGuard at the camera's (or recorder's) **sub-stream**, not the main stream: set the sub-stream
+Point Retra at the camera's (or recorder's) **sub-stream**, not the main stream: set the sub-stream
 on the camera or NVR to about 1280x720, 15-20 fps, H.264, and use its RTSP path (for Hikvision-style
 cameras `Streaming/Channels/102`). The same stream is used for detection and for the saved clip, so it
 must be smooth; a 640x360 stream looks blocky in a clip.

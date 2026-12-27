@@ -161,14 +161,14 @@ def test_corrupt_saved_session_is_ignored(monkeypatch, keyring):
     assert auth.load_saved() is None
 
 
-def release(version="9", assets=("CampusGuard-Setup.exe", "checksum.txt")):
+def release(version="9", assets=("Retra-Setup.exe", "checksum.txt")):
     return {"body": version, "assets": [{"name": n, "browser_download_url": f"https://x/{n}"} for n in assets]}
 
 
 def test_update_selection():
-    assert select_update(release("9"), "5")["url"] == "https://x/CampusGuard-Setup.exe"
+    assert select_update(release("9"), "5")["url"] == "https://x/Retra-Setup.exe"
     assert select_update(release("5"), "5") is None
-    assert select_update(release("9", assets=("CampusGuard.exe", "checksum.txt")), "5") is None
+    assert select_update(release("9", assets=("Retra.exe", "checksum.txt")), "5") is None
 
 
 def test_updater_log_never_raises(monkeypatch, tmp_path):

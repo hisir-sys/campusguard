@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== CampusGuard Windows EXE build ==="
+Write-Host "=== Retra Windows EXE build ==="
 
 if (-not (Test-Path ".venv\Scripts\python.exe")) {
-    throw "CampusGuard .venv was not found. Create it first."
+    throw "Retra .venv was not found. Create it first."
 }
 
 $python = (Resolve-Path ".venv\Scripts\python.exe").Path
@@ -21,18 +21,18 @@ if (-not (Test-Path "models\yolo11n.pt") -or -not (Test-Path "models\yolo11n-pos
 & $python scripts/generate_app_icon.py
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-& $python -m PyInstaller --noconfirm --clean CampusGuard.spec
+& $python -m PyInstaller --noconfirm --clean Retra.spec
 
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
-Write-Host "App folder built: dist\CampusGuard\CampusGuard.exe"
+Write-Host "App folder built: dist\Retra\Retra.exe"
 
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (Test-Path $iscc) {
-    & $iscc "installer\CampusGuard.iss"
+    & $iscc "installer\Retra.iss"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "Installer built: dist\CampusGuard-Setup.exe"
+    Write-Host "Installer built: dist\Retra-Setup.exe"
 } else {
     Write-Host "Inno Setup 6 not found - install it from jrsoftware.org to build the installer."
 }

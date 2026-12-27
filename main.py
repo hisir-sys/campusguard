@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import sys
@@ -37,7 +37,7 @@ def _load_brand_fonts() -> None:
 
 
 class StartupWindow(QWidget):
-    """Launch screen: the CampusGuard mark slides in, the dot pops and ripples, the wordmark
+    """Launch screen: the Retra mark slides in, the dot pops and ripples, the wordmark
     rises and a bar fills; then the logo fades into the grey thinking orb while the app
     loads. Colours follow the saved dark/light theme."""
 
@@ -48,7 +48,7 @@ class StartupWindow(QWidget):
         from campusguard.ui.brand_logo import SPLASH, LogoReveal, saved_theme
         from campusguard.ui.theme import set_current
 
-        self.setWindowTitle("CampusGuard")
+        self.setWindowTitle("Retra")
         self.setWindowIcon(QApplication.windowIcon())
         self.setFixedSize(480, 420)
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
@@ -78,13 +78,13 @@ class StartupWindow(QWidget):
 
         # The logo and the orb share one slot; the orb takes over once the logo has played.
         self.logo = LogoReveal(panel, size=104)
-        self.logo.setAccessibleName("CampusGuard start-up animation")
+        self.logo.setAccessibleName("Retra start-up animation")
         self._stage = QWidget(panel)
         self._stage.setFixedSize(self.logo.size())
         self.logo.setParent(self._stage)
         self.orb = ThinkingOrb(self._stage, size=150)
         self.orb.move((self._stage.width() - 150) // 2, (self._stage.height() - 150) // 2 - 10)
-        self.orb.setAccessibleName("CampusGuard is loading")
+        self.orb.setAccessibleName("Retra is loading")
         self.orb.stop()
         self.orb.hide()
         self._orb_fade = QGraphicsOpacityEffect(self.orb)
@@ -188,7 +188,7 @@ class AppController:
     # ----- sequence ------------------------------------------------------
 
     def start(self) -> None:
-        self.startup.set_status("Starting CampusGuard…")
+        self.startup.set_status("Starting Retra…")
         QTimer.singleShot(1200, lambda: self.startup.set_status("Checking your account…"))
         from campusguard import auth
 
@@ -225,7 +225,7 @@ class AppController:
 
     def launch_main(self, session) -> None:
         """Build and show the main window right away (used after an interactive sign-in)."""
-        self.startup.set_status("Loading CampusGuard…")
+        self.startup.set_status("Loading Retra…")
         self.app.processEvents()
         window = self._build_window(session)
         if window is not None:
@@ -245,7 +245,7 @@ class AppController:
             self.startup.hide()
             QMessageBox.critical(
                 None,
-                "CampusGuard could not start",
+                "Retra could not start",
                 f"The main interface failed to load.\n\n{type(error).__name__}: {error}",
             )
             self.app.exit(1)
@@ -349,7 +349,7 @@ class AppController:
             return
         answer = QMessageBox.question(
             self.window, "Roll back",
-            f"Reinstall build {candidate[0]} and restart CampusGuard? Your cameras, incidents and settings are kept.")
+            f"Reinstall build {candidate[0]} and restart Retra? Your cameras, incidents and settings are kept.")
         if answer != QMessageBox.StandardButton.Yes:
             return
         if updater.launch_rollback() is None:
@@ -417,7 +417,7 @@ class AppController:
 
 
 def run_self_check(result_file: str | None) -> int:
-    """Build smoke test: `CampusGuard.exe --self-check result.txt`.
+    """Build smoke test: `Retra.exe --self-check result.txt`.
 
     The release workflow runs this on the freshly built app so a bundle that is
     missing Qt plugins, fonts, models or AI libraries fails the build instead of

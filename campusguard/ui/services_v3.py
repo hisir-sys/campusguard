@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Services (v3): what CampusGuard keeps running, with the controls that exist, plus start-up."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Services (v3): what Retra keeps running, with the controls that exist, plus start-up."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
@@ -92,7 +92,7 @@ class ServicesPage(QWidget):
         row.setObjectName("incidentRow")
         r = QHBoxLayout(row)
         r.setContentsMargins(0, 12, 0, 12)
-        self.autostart_label = QLabel("Start CampusGuard when Windows starts")
+        self.autostart_label = QLabel("Start Retra when Windows starts")
         self.autostart_state = mono_label("Off", point=9)
         self.autostart_switch = Switch(autostart.is_enabled())
         self.autostart_switch.setEnabled(autostart.supported())

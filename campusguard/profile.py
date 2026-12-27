@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """The account details (name, school, phone, alert numbers) shared with the website and phone app.
 
 They are stored on the website account, so editing them in any of the three places changes all three.
@@ -12,7 +12,7 @@ import urllib.request
 from campusguard import auth, auth_config
 
 TIMEOUT_SECONDS = 15.0
-_USER_AGENT = "CampusGuard-Desktop/1.0"
+_USER_AGENT = "Retra-Desktop/1.0"
 MAX_ALERT_NUMBERS = 5
 
 
@@ -40,7 +40,7 @@ def _call(method: str, payload: dict | None = None) -> dict:
         error.close()
         raise ProfileError(message or "Could not reach your account. Try again in a moment.") from None
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        raise ProfileError("Could not reach CampusGuard. Check your internet connection.") from None
+        raise ProfileError("Could not reach Retra. Check your internet connection.") from None
 
 
 def fetch_profile() -> dict:

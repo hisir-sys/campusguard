@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 from dataclasses import asdict, dataclass, fields
 from typing import Any
@@ -107,7 +107,7 @@ class AppSettings:
     health_min_disk_gb: int = 20
     # Silent test mode: detect and record, but send no pop-up, sound, phone alert or push.
     silent_mode: bool = False
-    # Ask Windows not to sleep while CampusGuard is running (a sleeping PC watches nothing).
+    # Ask Windows not to sleep while Retra is running (a sleeping PC watches nothing).
     keep_awake: bool = True
 
     @classmethod

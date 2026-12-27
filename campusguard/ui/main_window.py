@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import os
@@ -508,7 +508,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self, account_email: str | None = None) -> None:
         super().__init__()
-        self.setWindowTitle("CampusGuard — Security Operations")
+        self.setWindowTitle("Retra — Security Operations")
         self.setWindowIcon(QApplication.windowIcon())
         self._custom_frame = os.environ.get("CAMPUSGUARD_NATIVE_TITLEBAR", "") != "1"
         if self._custom_frame:
@@ -627,7 +627,7 @@ class MainWindow(QMainWindow):
 
         self._camera_engine_thread = threading.Thread(
             target=load_module,
-            name="CampusGuard-AI-Import",
+            name="Retra-AI-Import",
             daemon=True,
         )
         self._camera_engine_thread.start()
@@ -936,13 +936,13 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(4, 4, 8, 24)
         layout.setSpacing(18)
         layout.addWidget(self._section_header(
-            "About CampusGuard",
+            "About Retra",
             "A local-first campus security operations application built around configured camera sources, local processing, incident review, and operator alerts.",
         ))
 
         card, body = make_card("System purpose", icon="shield")
         points = (
-            "CampusGuard connects external USB, RTSP, HTTP/MJPEG, and IP camera sources to one desktop operations interface.",
+            "Retra connects external USB, RTSP, HTTP/MJPEG, and IP camera sources to one desktop operations interface.",
             "Camera acquisition, AI processing, temporal event gating, evidence recording, incident persistence, alert review, and operator controls are separated into dedicated modules.",
             "It does not perform facial recognition or identify people. Detection results are represented as camera events and tracked objects.",
         )
@@ -1047,7 +1047,7 @@ class MainWindow(QMainWindow):
             ("AI Engine", "Inference overview",
              "View active model, pipeline stages, runtime state, confidence threshold, and compute device."),
             ("Glass Operations UI", "In-app workflow",
-             "Camera viewing and confirmation actions stay inside the CampusGuard window."),
+             "Camera viewing and confirmation actions stay inside the Retra window."),
         )
 
         for i in range(0, len(tools), 3):
@@ -1081,12 +1081,12 @@ class MainWindow(QMainWindow):
         layout.setSpacing(18)
         layout.addWidget(self._section_header(
             "How It Works",
-            "A detailed view of the CampusGuard frame and sequence processing pipeline.",
+            "A detailed view of the Retra frame and sequence processing pipeline.",
         ))
 
         pipeline = (
             ("01", "Camera Source", "USB / RTSP / HTTP / IP",
-             "A configured external camera supplies the live frames used by CampusGuard."),
+             "A configured external camera supplies the live frames used by Retra."),
             ("02", "Frame Runtime", "OpenCV + latest-frame mailbox",
              "The runtime keeps the newest frame available so stale frames do not build an unnecessary queue."),
             ("03", "Person Detection", "YOLO",
@@ -1103,7 +1103,7 @@ class MainWindow(QMainWindow):
              "One stable event becomes one incident and one alert rather than a frame-by-frame stream of records."),
             ("09", "Footage", "Single MP4 clip",
              "The detection is recorded as one continuous video clip and linked to the incident."),
-            ("10", "Operator Review", "View inside CampusGuard",
+            ("10", "Operator Review", "View inside Retra",
              "The incident or alert provides a View action that opens the saved footage inside the application."),
         )
         for i, (number, title, subtitle, detail) in enumerate(pipeline):
@@ -1196,7 +1196,7 @@ class MainWindow(QMainWindow):
         def success(status):
             cameras = status.get("cameras", {})
             self.settings_page.set_connection_test_result(
-                f"Connected to CampusGuard server {status.get('version', '')}. Camera count: {cameras.get('total', 'unknown')}.", True
+                f"Connected to Retra server {status.get('version', '')}. Camera count: {cameras.get('total', 'unknown')}.", True
             )
         self._run_background(work, success, lambda error: self.settings_page.set_connection_test_result(str(error), False))
 
@@ -1375,13 +1375,13 @@ class MainWindow(QMainWindow):
     def _show_vault_unavailable(self, saved: int = 0, left: int = 0) -> None:
         if saved or left:
             body = (
-                f"CampusGuard could not store camera credentials securely. {saved} camera(s) were imported "
+                f"Retra could not store camera credentials securely. {saved} camera(s) were imported "
                 f"before that; the other {left} were not.\n\n"
                 "Check that the Windows credential service is available, then import the rest again."
             )
         else:
             body = (
-                "CampusGuard could not store the camera credentials securely, so the camera was not saved.\n\n"
+                "Retra could not store the camera credentials securely, so the camera was not saved.\n\n"
                 "Check that the Windows credential service is available and try again."
             )
         self._in_app_overlay.show_notice("Credential vault unavailable", body)
@@ -1465,7 +1465,7 @@ class MainWindow(QMainWindow):
         except Exception:
             self._in_app_overlay.show_notice(
                 "Credential vault unavailable",
-                "CampusGuard could not store the camera credentials securely, so the changes were not saved.",
+                "Retra could not store the camera credentials securely, so the changes were not saved.",
             )
             return
         group = " ".join(str(values.get("group_name", "")).split())[:40]
@@ -1712,7 +1712,7 @@ class MainWindow(QMainWindow):
         """The account button logs out; the sign-in screen is handled by main.py."""
         answer = QMessageBox.question(
             self,
-            "Log out of CampusGuard?",
+            "Log out of Retra?",
             "Camera monitoring stops until you sign in again. Log out now?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
@@ -2619,8 +2619,8 @@ class MainWindow(QMainWindow):
                 self._refresh_timer.start()
             QMessageBox.warning(
                 self,
-                "CampusGuard is still stopping",
-                "CampusGuard could not safely stop every background worker. "
+                "Retra is still stopping",
+                "Retra could not safely stop every background worker. "
                 "The application has stayed open so shutdown can be retried.\n\n"
                 f"{type(error).__name__}: {error}",
             )

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Import many cameras from a CSV file: pick the file, review every row, then add the ones that are ready."""
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ INTRO = (
     "Optional: port, path, username, password, group (zone), sensitivity, ai."
 )
 VAULT_NOTE = (
-    "Usernames and passwords are saved in the Windows credential vault, never in CampusGuard's database. "
+    "Usernames and passwords are saved in the Windows credential vault, never in Retra's database. "
     "The CSV file itself keeps them as plain text, so delete it once the cameras are imported."
 )
 COLUMNS = ["Line", "Name", "Type", "Address", "Zone", "Result"]

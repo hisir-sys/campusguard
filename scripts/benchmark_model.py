@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ from campusguard.settings import AppSettings
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Validate a CampusGuard temporal violence model without YOLO, tracking, or pose."
+        description="Validate a Retra temporal violence model without YOLO, tracking, or pose."
     )
     parser.add_argument("video", type=Path, help="Input video path.")
     parser.add_argument(
@@ -91,7 +91,7 @@ def main() -> int:
         "stella4_xs": settings.stella4_xs_model_path,
     }
 
-    print("CampusGuard isolated temporal-model validation")
+    print("Retra isolated temporal-model validation")
     print(f"Video : {args.video}")
     print(f"Model : {profile.name}")
     print(f"Device: {device}")

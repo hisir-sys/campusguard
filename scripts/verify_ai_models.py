@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,7 @@ from campusguard.settings import AppSettings
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify CampusGuard violence-model checkpoints and class mappings."
+        description="Verify Retra violence-model checkpoints and class mappings."
     )
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument(
@@ -44,7 +44,7 @@ def main() -> int:
     verified_count = 0
 
     print("=" * 72)
-    print("CampusGuard AI model verification")
+    print("Retra AI model verification")
     print("=" * 72)
     print(f"Device: {device}")
     print(f"Mode: {'STRICT' if args.strict else 'INSTALLED-MODEL'}")

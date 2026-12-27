@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 from PySide6.QtCore import Signal
@@ -15,7 +15,7 @@ class UpdateDialog(QDialog):
     def __init__(self, version: str, parent: QWidget | None = None, done: bool = False) -> None:
         super().__init__(parent)
         self.setObjectName("updateDialog")
-        self.setWindowTitle("CampusGuard update")
+        self.setWindowTitle("Retra update")
         self.setModal(True)
         self.setMinimumWidth(440)
         self.version = version
@@ -37,14 +37,14 @@ class UpdateDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 24, 26, 22)
         layout.setSpacing(12)
-        title = QLabel("CampusGuard was updated" if done else "A new CampusGuard update is available")
+        title = QLabel("Retra was updated" if done else "A new Retra update is available")
         title.setObjectName("updateTitle")
         title.setWordWrap(True)
         self.body = QLabel(
             f"You are now running build {version}. Everything is ready."
             if done
             else f"Build {version} is ready to install.\n\n"
-            "Choose “Update now”. CampusGuard will close for a moment while it installs, then reopen by itself."
+            "Choose “Update now”. Retra will close for a moment while it installs, then reopen by itself."
         )
         self.body.setObjectName("updateBody")
         self.body.setWordWrap(True)
@@ -74,7 +74,7 @@ class UpdateDialog(QDialog):
             self.now_button.clicked.connect(self.update_requested)
 
     def show_downloading(self) -> None:
-        self.body.setText("Downloading and verifying the update… CampusGuard will close and reopen when it is installed.")
+        self.body.setText("Downloading and verifying the update… Retra will close and reopen when it is installed.")
         self.progress.show()
         self.now_button.setEnabled(False)
         self.later_button.setEnabled(False)

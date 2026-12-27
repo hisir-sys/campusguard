@@ -1,11 +1,11 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Pretend to be a school's camera system, so CampusGuard can be tested with 50 "cameras" on one PC.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Pretend to be a school's camera system, so Retra can be tested with 50 "cameras" on one PC.
 
 Three steps (see docs/LOAD_TEST_GUIDE.md for the full walk-through):
 
     python scripts/fake_cameras.py encode my_clip.mp4          # make a small camera-like sub-stream
     python scripts/fake_cameras.py serve  --count 50           # publish 50 RTSP feeds (needs MediaMTX running)
-    python scripts/fake_cameras.py csv    --count 50           # a CSV to import into CampusGuard
+    python scripts/fake_cameras.py csv    --count 50           # a CSV to import into Retra
 
 Uses only the standard library plus ffmpeg on PATH. It never uses real cameras or real passwords.
 """
@@ -96,7 +96,7 @@ def cmd_csv(args: argparse.Namespace) -> int:
                 f"Test Cam {number:03d}", "RTSP", f"{args.base.rstrip('/')}/cam_{number}",
                 buildings[(number - 1) % len(buildings)], "Default", "yes",
             ])
-    print(f"Wrote {args.output} with {args.count} cameras. In CampusGuard: Cameras -> Import CSV.")
+    print(f"Wrote {args.output} with {args.count} cameras. In Retra: Cameras -> Import CSV.")
     return 0
 
 

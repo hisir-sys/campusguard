@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Trend report: incidents per day, hour and camera, plus the false-alarm rate.
 
 Pure functions over incident rows, so the numbers can be tested without a UI.
@@ -66,7 +66,7 @@ def _bars(items: list[tuple[str, int]], width: int = 360) -> str:
     return "".join(out)
 
 
-def render_html(rows: list[dict[str, Any]], title: str = "CampusGuard trend report") -> str:
+def render_html(rows: list[dict[str, Any]], title: str = "Retra trend report") -> str:
     s = summarize(rows)
     hours = [(f"{h:02d}:00", n) for h, n in s["per_hour"].items()]
     days = list(s["per_day"].items())[-31:]

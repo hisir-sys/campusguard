@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Check that every name one CampusGuard file takes from another really exists there.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Check that every name one Retra file takes from another really exists there.
 
 Catches the mistakes imports alone do not: a function renamed in one file but not in the file that
 calls it, including imports made lazily inside a function (those only fail when that code runs).

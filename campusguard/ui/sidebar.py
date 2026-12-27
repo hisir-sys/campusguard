@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""CampusGuard navigation: single icon rail + hover-opened Home panel.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Retra navigation: single icon rail + hover-opened Home panel.
 
 Layout (copied from the "rail + panel" reference):
 
@@ -789,7 +789,7 @@ class Sidebar(QWidget):
         self._apply_shadow()
 
     def set_operator(self, name: str | None) -> None:
-        tip = f"Signed in as {name}. Click to log out." if name else "Sign in with your CampusGuard account."
+        tip = f"Signed in as {name}. Click to log out." if name else "Sign in with your Retra account."
         self.account_button.set_email(name)
         self.account_button.setToolTip(tip)
         self.rail_account.set_letter((name or "?")[:1].upper())

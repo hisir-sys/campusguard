@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Score a video with the fight model at the video's true frame rate.
 
 Use it to measure false alarms on footage that has NO fights (a normal classroom, a corridor) and

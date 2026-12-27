@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Remote school-server viewer. Network operations always run in QThread workers."""
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ class _LiveFeedDialog(QDialog):
         super().__init__(parent)
         self.camera = camera
         self._last_image: QImage | None = None
-        self.setWindowTitle(f"CampusGuard Live · {camera.get('name', camera.get('camera_id', 'Camera'))}")
+        self.setWindowTitle(f"Retra Live · {camera.get('name', camera.get('camera_id', 'Camera'))}")
         self.resize(1200, 760)
         self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
         layout = QVBoxLayout(self)
@@ -611,7 +611,7 @@ class ServerViewerPage(QWidget):
         else:
             box.setText(
                 f"This incident's footage is not stored on the current machine.\n\n"
-                f"It is stored on {source}. Open that server's CampusGuard to review the recording."
+                f"It is stored on {source}. Open that server's Retra to review the recording."
             )
             box.setInformativeText("This server does not know the other server's network address. Check the peer settings.")
             go = None

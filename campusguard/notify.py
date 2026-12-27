@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Phone alerts: WhatsApp (free click-to-chat or Meta Cloud API) and ntfy push.
 
 Cost, honestly:
@@ -100,14 +100,14 @@ class AlertInfo:
 
 def format_message(info: AlertInfo, escalated: bool = False) -> str:
     lines = [
-        "CampusGuard ESCALATED ALERT - not yet acknowledged" if escalated else "CampusGuard ALERT",
+        "Retra ESCALATED ALERT - not yet acknowledged" if escalated else "Retra ALERT",
         f"Possible fight: {info.percent:.0f}% confidence ({info.severity.title()})",
         f"Place: {info.camera_name} ({info.camera_id})" + (f", {info.group_name}" if info.group_name else ""),
         f"Time: {info.when.strftime('%d %b %Y, %H:%M')}",
         f"Incident: {info.incident_id}",
     ]
     if info.clip_path:
-        lines.append("Video: saved on the CampusGuard computer (see the incident).")
+        lines.append("Video: saved on the Retra computer (see the incident).")
     lines.append("This is an automatic detection - please verify before acting.")
     return "\n".join(lines)
 
@@ -163,7 +163,7 @@ def send_ntfy(server: str, topic: str, info: AlertInfo, message: str, attach_cli
         return False, "ntfy topic is empty"
     base = (server or "https://ntfy.sh").rstrip("/")
     priority = "5" if info.severity.upper() == "CRITICAL" else "4" if info.severity.upper() == "HIGH" else "3"
-    headers = {"Title": f"CampusGuard: {info.camera_name} {info.percent:.0f}%", "Priority": priority, "Tags": "rotating_light"}
+    headers = {"Title": f"Retra: {info.camera_name} {info.percent:.0f}%", "Priority": priority, "Tags": "rotating_light"}
     clip = _clip_bytes(info.clip_path) if attach_clip else None
     if clip is not None:
         headers.update({"Filename": f"{info.incident_id}.mp4", "Message": message.replace("\n", " | ")})

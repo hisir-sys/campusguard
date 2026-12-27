@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Customer sign-in against the CampusGuard website's Supabase accounts.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Customer sign-in against the Retra website's Supabase accounts.
 
 Flow (mirrors the website): sign in with email + password through Supabase
 Auth, then ask the website's ``/api/access-status`` endpoint whether the
@@ -20,7 +20,7 @@ from typing import Callable
 
 from campusguard import auth_config
 
-_USER_AGENT = "CampusGuard-Desktop/1.0"
+_USER_AGENT = "Retra-Desktop/1.0"
 _TIMEOUT = 12.0
 SESSION_SERVICE = "CampusGuard account"
 SESSION_KEY = "session"
@@ -37,7 +37,7 @@ class AuthError(Exception):
 class NetworkError(AuthError):
     """The server could not be reached (offline, DNS, timeout, 5xx)."""
 
-    def __init__(self, message: str = "Could not reach CampusGuard. Check your internet connection and try again.") -> None:
+    def __init__(self, message: str = "Could not reach Retra. Check your internet connection and try again.") -> None:
         super().__init__(message, kind="network")
 
 
@@ -99,7 +99,7 @@ def sign_in(email: str, password: str) -> Session:
     if status == 200:
         return _session_from(body, email)
     if status >= 500 or status == 429:
-        raise NetworkError("CampusGuard sign-in is busy right now. Please try again in a minute.")
+        raise NetworkError("Retra sign-in is busy right now. Please try again in a minute.")
     code = str(body.get("error_code") or body.get("code") or "")
     if code == "email_not_confirmed":
         raise AuthError("Please confirm your email address first, then sign in.")
@@ -136,7 +136,7 @@ def check_access(access_token: str) -> None:
         if "rejected" in (decision, login, payment):
             which = "login" if login == "rejected" else "payment" if payment == "rejected" else "application"
             raise AuthError(
-                f"Your {which} approval was not granted. Please contact the CampusGuard team if you need help.",
+                f"Your {which} approval was not granted. Please contact the Retra team if you need help.",
                 kind="rejected",
             )
         if decision in ("pending", "approved"):

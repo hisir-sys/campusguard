@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Train the CampusGuard fight model from your own videos: MC3-18 (112 px) or R(2+1)D-18 (224 px).
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Train the Retra fight model from your own videos: MC3-18 (112 px) or R(2+1)D-18 (224 px).
 
 Add `--arch r2plus1d` to every command to work with the R(2+1)D model (the best one so far), and
 `--init your_model.pt` on `train` to CONTINUE from a model you already trained instead of starting

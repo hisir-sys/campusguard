@@ -86,7 +86,7 @@ def pytest_sessionfinish(session, exitstatus):
         session.exitstatus = 3
         terminal = session.config.pluginmanager.get_plugin("terminalreporter")
         if terminal is not None:
-            terminal.write_sep("=", "CampusGuard cleanup errors")
+            terminal.write_sep("=", "Retra cleanup errors")
             for message in cleanup_errors:
                 terminal.write_line(message)
 

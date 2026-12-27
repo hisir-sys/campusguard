@@ -1,4 +1,4 @@
-name: CampusGuard Windows Release
+name: Retra Windows Release
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          # CPU-only PyTorch: the CUDA builds are several times larger and CampusGuard runs on CPU.
+          # CPU-only PyTorch: the CUDA builds are several times larger and Retra runs on CPU.
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements.txt
           python -c "import torch; print('torch', torch.__version__); assert torch.version.cuda is None, 'CUDA build of torch installed'"
@@ -60,28 +60,28 @@ jobs:
         shell: pwsh
         run: python scripts/generate_app_icon.py
 
-      - name: Build CampusGuard.exe
+      - name: Build Retra.exe
         shell: pwsh
         env:
           CAMPUSGUARD_VERSION: ${{ github.run_number }}
         run: |
-          python -m PyInstaller --noconfirm --clean CampusGuard.spec
+          python -m PyInstaller --noconfirm --clean Retra.spec
 
       - name: Verify application folder
         shell: pwsh
         run: |
-          if (-not (Test-Path "dist\CampusGuard\CampusGuard.exe")) { throw "CampusGuard.exe was not produced." }
-          $size = (Get-Item "dist\CampusGuard\CampusGuard.exe").Length
-          Write-Host "CampusGuard.exe size: $size bytes"
+          if (-not (Test-Path "dist\Retra\Retra.exe")) { throw "Retra.exe was not produced." }
+          $size = (Get-Item "dist\Retra\Retra.exe").Length
+          Write-Host "Retra.exe size: $size bytes"
           if ($size -lt 100000) { throw "Executable is unexpectedly small." }
-          if (-not (Get-ChildItem "dist\CampusGuard" -Recurse -Filter "dm-sans-400.ttf")) { throw "Bundled fonts are missing." }
+          if (-not (Get-ChildItem "dist\Retra" -Recurse -Filter "dm-sans-400.ttf")) { throw "Bundled fonts are missing." }
 
       - name: Report application size
         shell: pwsh
         run: |
           # Informational only: never fails the build.
           try {
-            $root = (Resolve-Path "dist\CampusGuard").Path
+            $root = (Resolve-Path "dist\Retra").Path
             $files = Get-ChildItem $root -Recurse -File
             Write-Host ("Total: {0:N0} MB in {1} files" -f (($files | Measure-Object Length -Sum).Sum / 1MB), $files.Count)
             foreach ($base in @($root, (Join-Path $root "_internal"))) {
@@ -105,7 +105,7 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP "selfcheck.txt"
           Remove-Item $out -ErrorAction SilentlyContinue
-          $p = Start-Process -FilePath "dist\CampusGuard\CampusGuard.exe" -ArgumentList "--self-check", "`"$out`"" -PassThru
+          $p = Start-Process -FilePath "dist\Retra\Retra.exe" -ArgumentList "--self-check", "`"$out`"" -PassThru
           if (-not $p.WaitForExit(300000)) { $p.Kill(); throw "Self-check timed out." }
           if (Test-Path $out) { Get-Content $out | Write-Host } else { Write-Host "No self-check output was written." }
           if (-not (Test-Path $out) -or -not ((Get-Content $out -Raw).StartsWith("OK"))) { throw "Built app failed its self-check." }
@@ -120,11 +120,11 @@ jobs:
             choco install innosetup -y --no-progress
           }
           if (-not (Test-Path $iscc)) { throw "Inno Setup was not found." }
-          & $iscc "/DAppVersion=$env:CAMPUSGUARD_VERSION" "installer\CampusGuard.iss"
+          & $iscc "/DAppVersion=$env:CAMPUSGUARD_VERSION" "installer\Retra.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
-          if (-not (Test-Path "dist\CampusGuard-Setup.exe")) { throw "CampusGuard-Setup.exe was not produced." }
-          $size = (Get-Item "dist\CampusGuard-Setup.exe").Length
-          Write-Host "CampusGuard-Setup.exe size: $size bytes"
+          if (-not (Test-Path "dist\Retra-Setup.exe")) { throw "Retra-Setup.exe was not produced." }
+          $size = (Get-Item "dist\Retra-Setup.exe").Length
+          Write-Host "Retra-Setup.exe size: $size bytes"
           if ($size -lt 1000000) { throw "Installer is unexpectedly small." }
 
       - name: Sign installer (only when a code-signing certificate is configured)
@@ -141,16 +141,16 @@ jobs:
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_PFX_BASE64))
           $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
           if (-not $signtool) { throw "signtool.exe was not found on the runner." }
-          & $signtool.FullName sign /f $pfx /p $env:CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "CampusGuard" "dist\CampusGuard-Setup.exe"
+          & $signtool.FullName sign /f $pfx /p $env:CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "Retra" "dist\Retra-Setup.exe"
           if ($LASTEXITCODE -ne 0) { throw "Signing failed." }
-          & $signtool.FullName verify /pa "dist\CampusGuard-Setup.exe"
+          & $signtool.FullName verify /pa "dist\Retra-Setup.exe"
           if ($LASTEXITCODE -ne 0) { throw "Signature verification failed." }
           Remove-Item $pfx -Force
 
       - name: Create installer checksum
         shell: pwsh
         run: |
-          (Get-FileHash "dist\CampusGuard-Setup.exe" -Algorithm SHA256).Hash | Set-Content checksum.txt
+          (Get-FileHash "dist\Retra-Setup.exe" -Algorithm SHA256).Hash | Set-Content checksum.txt
 
       - name: Publish rolling latest release
         env:
@@ -159,13 +159,14 @@ jobs:
         run: |
           gh release delete latest --yes 2>$null
           git push origin --delete latest 2>$null
-          gh release create latest "dist/CampusGuard-Setup.exe" "version.txt" "checksum.txt" --target "${{ github.sha }}" --title "CampusGuard Latest" --notes "${{ github.run_number }}"
+          Copy-Item "dist/Retra-Setup.exe" "dist/CampusGuard-Setup.exe"   # old name, so earlier installs can still update
+          gh release create latest "dist/Retra-Setup.exe" "dist/CampusGuard-Setup.exe" "version.txt" "checksum.txt" --target "${{ github.sha }}" --title "Retra Latest" --notes "${{ github.run_number }}"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CampusGuard-Windows
+          name: Retra-Windows
           path: |
-            dist/CampusGuard-Setup.exe
+            dist/Retra-Setup.exe
             version.txt
             checksum.txt

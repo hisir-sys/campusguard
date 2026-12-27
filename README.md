@@ -1,8 +1,8 @@
-# CampusGuard
+# Retra
 
 **Your school's cameras, watching for fights so nobody has to.**
 
-![CampusGuard desktop app](docs/screenshots/dark-dashboard.png)
+![Retra desktop app](docs/screenshots/dark-dashboard.png)
 
 *Demo data on a machine with no cameras attached.*
 
@@ -10,9 +10,9 @@
 
 A school may have 40 to 60 CCTV cameras and one person who might glance at the screens between other jobs. Fights are over in seconds. By the time anyone notices, the moment has passed, staff arrive late, and afterwards nobody can say what happened or who was involved. Manual monitoring either misses incidents or drowns people in false alarms until they stop looking.
 
-## What CampusGuard does
+## What Retra does
 
-CampusGuard turns the cameras a school already owns into an always-on safety layer. It runs on an ordinary Windows PC, needs no new hardware, and works quietly in the background.
+Retra turns the cameras a school already owns into an always-on safety layer. It runs on an ordinary Windows PC, needs no new hardware, and works quietly in the background.
 
 - **Notices a fight as it starts.** It watches every camera and scores how likely it is that people are really fighting, so normal sport and horseplay don't set it off.
 - **Tells the right person straight away.** Alerts are graded by seriousness and go to the head of the school's phone (WhatsApp or push), with the camera, the time and how sure it is. Serious ones sound an alarm on the office PC.
@@ -35,7 +35,7 @@ One account works across all three, including your name, school and the phone nu
 - **Two checks, not one.** A quick motion check keeps the heavy AI idle while a scene is calm, and the fight model only judges what people are doing when something is moving. That is what lets a modest PC cover many cameras.
 - **Graded alerts instead of one alarm.** A possible fight and a certain fight deserve different responses, so staff aren't trained to ignore the alert.
 - **Existing cameras only.** USB, RTSP, HTTP/MJPEG and IP cameras that OpenCV can open. No replacement of the school's CCTV.
-- **Honest about missing parts.** If a model file is missing, CampusGuard says so. It never pretends to detect.
+- **Honest about missing parts.** If a model file is missing, Retra says so. It never pretends to detect.
 
 ## Status
 
@@ -56,4 +56,4 @@ Questions or a pilot: WhatsApp +91 70032 76998.
 
 ## Licence
 
-Copyright (c) 2026 CampusGuard. All rights reserved. This is proprietary software, not open source. Seeing it here does not give anyone the right to use, copy or share it. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Copyright (c) 2026 Retra. All rights reserved. This is proprietary software, not open source. Seeing it here does not give anyone the right to use, copy or share it. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).

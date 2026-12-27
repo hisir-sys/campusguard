@@ -1,7 +1,7 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""One-way sync of school summary + incident metadata to the CampusGuard website.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""One-way sync of school summary + incident metadata to the Retra website.
 
-The website account that signs in to the app *is* the CampusGuard ID: pushed data is
+The website account that signs in to the app *is* the Retra ID: pushed data is
 stored under that account, so the website dashboard shows exactly what the app shows.
 
 Privacy: only metadata leaves the school (counts, camera names, time, severity,
@@ -27,7 +27,7 @@ PAGE_SIZE = 100
 INTERVAL_SECONDS = 30.0
 MAX_BACKOFF_SECONDS = 600.0
 TIMEOUT_SECONDS = 15.0
-_USER_AGENT = "CampusGuard-Sync/1.0"
+_USER_AGENT = "Retra-Sync/1.0"
 
 
 def consent_action(choice: str) -> str:

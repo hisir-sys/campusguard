@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """The Stella4 XS fight model (ONNX) loads from the shipped file, predicts, and feeds every camera evenly."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 import math
@@ -19,9 +19,9 @@ def _alpha(color: QColor, alpha: float) -> QColor:
 
 
 class ThinkingOrb(QWidget):
-    """CampusGuard's "thinking" orb: a glass sphere with a slowly swirling aurora inside,
+    """Retra's "thinking" orb: a glass sphere with a slowly swirling aurora inside,
     a travelling rim light, glossy reflections, and a ring of dots whose brightness
-    ripples around it (the dotted-sphere motif of the CampusGuard logo animation).
+    ripples around it (the dotted-sphere motif of the Retra logo animation).
 
     Drawn entirely with QPainter on the active theme's palette (dark glass on near-black,
     frosted glass on near-white). Motion follows wall-clock time, so a delayed frame never

@@ -1,4 +1,4 @@
-name: CampusGuard Tests
+name: Retra Tests
 
 on:
   pull_request:

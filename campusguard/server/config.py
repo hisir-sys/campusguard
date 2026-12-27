@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Server settings stored in server.json inside the CampusGuard data folder."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Server settings stored in server.json inside the Retra data folder."""
 from __future__ import annotations
 
 import json
@@ -22,7 +22,7 @@ class ServerConfig:
     tls_cert_file: str = ""
     tls_key_file: str = ""
     footage_dir: str = ""
-    # Phase 6: identity inside one school ("one CampusGuard ID, several servers").
+    # Phase 6: identity inside one school ("one Retra ID, several servers").
     server_id: str = ""               # generated once per installation
     server_name: str = ""             # shown to operators, e.g. "Server One"
     school_id: str = ""               # shared by every server of the school; empty = derive from the account
@@ -119,7 +119,7 @@ def load_config(data_dir: Path, vault=None) -> ServerConfig:
         config.server_id = uuid.uuid4().hex
     if not config.server_name:
         import socket
-        config.server_name = (socket.gethostname() or "CampusGuard server")[:60]
+        config.server_name = (socket.gethostname() or "Retra server")[:60]
     if vault is None:
         from campusguard.credentials import CredentialVault
         vault = CredentialVault()
@@ -137,7 +137,7 @@ def load_config(data_dir: Path, vault=None) -> ServerConfig:
             vault.save_api_token(config.token)
     except Exception as error:
         raise RuntimeError(
-            "Windows Credential Manager is unavailable; CampusGuard cannot safely load or save the server token."
+            "Windows Credential Manager is unavailable; Retra cannot safely load or save the server token."
         ) from error
     # Always rewrite normalized settings; save_config deliberately omits the token.
     save_config(data_dir, config)

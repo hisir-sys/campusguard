@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Model file aliases: a model file that ships under two names can be listed here so a missing one falls back
 to the other. There are none at the moment; the mechanism stays for future renames.
 """

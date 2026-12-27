@@ -1,5 +1,5 @@
 ; Separate school-server installer. Model weights are intentionally not bundled.
-; Compile with: ISCC.exe /DAppVersion=<build number> installer\CampusGuardServer.iss
+; Compile with: ISCC.exe /DAppVersion=<build number> installer\RetraServer.iss
 
 #ifndef AppVersion
   #define AppVersion "0"
@@ -7,21 +7,21 @@
 
 [Setup]
 AppId={{8B1E6D25-8D27-4F7C-9D8C-5F0A3D4E7B61}
-AppName=CampusGuard Server
+AppName=Retra Server
 AppVersion={#AppVersion}
-AppVerName=CampusGuard Server {#AppVersion}
-AppPublisher=CampusGuard
+AppVerName=Retra Server {#AppVersion}
+AppPublisher=Retra
 AppPublisherURL=https://campusguardweb.vercel.app
 AppSupportURL=https://campusguardweb.vercel.app
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\CampusGuard Server
-DefaultGroupName=CampusGuard Server
+DefaultDirName={localappdata}\Programs\Retra Server
+DefaultGroupName=Retra Server
 DisableProgramGroupPage=yes
 LicenseFile=terms.txt
 SetupIconFile=..\assets\campusguard.ico
-UninstallDisplayIcon={app}\CampusGuard.exe
+UninstallDisplayIcon={app}\Retra.exe
 OutputDir=..\dist
-OutputBaseFilename=CampusGuard-Server-Setup
+OutputBaseFilename=Retra-Server-Setup
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2/fast
@@ -40,15 +40,15 @@ Name: "{userappdata}\CampusGuard\CampusGuard\footage"; Flags: uninsneveruninstal
 [Files]
 ; Keep the existing PyInstaller runtime, but omit detector/pose/fight model files.
 ; Schools must provide weights they are licensed to use.
-Source: "..\dist\CampusGuard\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "models\*;models\*\*;_internal\models\*;_internal\models\*\*"
+Source: "..\dist\Retra\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "models\*;models\*\*;_internal\models\*;_internal\models\*\*"
 
 [Icons]
-Name: "{autoprograms}\CampusGuard Server Status"; Filename: "{app}\CampusGuard.exe"; Parameters: "--server-status"; WorkingDir: "{app}"
-Name: "{autoprograms}\CampusGuard Server Sign In"; Filename: "{app}\CampusGuard.exe"; Parameters: "--server-login"; WorkingDir: "{app}"
-Name: "{autoprograms}\CampusGuard Show Server Token"; Filename: "{app}\CampusGuard.exe"; Parameters: "--show-token"; WorkingDir: "{app}"
-Name: "{autoprograms}\Start CampusGuard Server"; Filename: "{app}\CampusGuard.exe"; Parameters: "--server"; WorkingDir: "{app}"
-Name: "{autoprograms}\Install CampusGuard Start-at-Boot Task"; Filename: "{app}\CampusGuard.exe"; Parameters: "--install-task"; WorkingDir: "{app}"
-Name: "{autoprograms}\Remove CampusGuard Start-at-Boot Task"; Filename: "{app}\CampusGuard.exe"; Parameters: "--remove-task"; WorkingDir: "{app}"
+Name: "{autoprograms}\Retra Server Status"; Filename: "{app}\Retra.exe"; Parameters: "--server-status"; WorkingDir: "{app}"
+Name: "{autoprograms}\Retra Server Sign In"; Filename: "{app}\Retra.exe"; Parameters: "--server-login"; WorkingDir: "{app}"
+Name: "{autoprograms}\Retra Show Server Token"; Filename: "{app}\Retra.exe"; Parameters: "--show-token"; WorkingDir: "{app}"
+Name: "{autoprograms}\Start Retra Server"; Filename: "{app}\Retra.exe"; Parameters: "--server"; WorkingDir: "{app}"
+Name: "{autoprograms}\Install Retra Start-at-Boot Task"; Filename: "{app}\Retra.exe"; Parameters: "--install-task"; WorkingDir: "{app}"
+Name: "{autoprograms}\Remove Retra Start-at-Boot Task"; Filename: "{app}\Retra.exe"; Parameters: "--remove-task"; WorkingDir: "{app}"
 
 [Code]
 var
@@ -93,9 +93,9 @@ begin
     wpSelectDir,
     'Incident footage storage',
     'Choose where saved incident clips will be stored',
-    'Choose an empty folder dedicated to CampusGuard clips. This can be a separate drive.',
+    'Choose an empty folder dedicated to Retra clips. This can be a separate drive.',
     False,
-    'CampusGuard footage'
+    'Retra footage'
   );
   FootagePage.Add('');
   FootagePage.Values[0] := ExpandConstant('{userappdata}\CampusGuard\CampusGuard\footage');
@@ -205,7 +205,7 @@ begin
       exit;
     end;
     if not ForceDirectories(Folder) then begin
-      MsgBox('CampusGuard could not create the footage folder. Choose a writable folder.', mbError, MB_OK);
+      MsgBox('Retra could not create the footage folder. Choose a writable folder.', mbError, MB_OK);
       Result := False;
       exit;
     end;
@@ -221,8 +221,8 @@ begin
     '--configure-server --host "' + Host + '" --port "' + Trim(PortEdit.Text) +
     '" --footage-dir "' + Trim(FootagePage.Values[0]) +
     '" --max-footage-gb "' + Trim(MaxFootageEdit.Text) + '"';
-  if (not Exec(ExpandConstant('{app}\CampusGuard.exe'), Params, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
-    RaiseException('CampusGuard could not save the server configuration. The installer cannot continue safely.');
+  if (not Exec(ExpandConstant('{app}\Retra.exe'), Params, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
+    RaiseException('Retra could not save the server configuration. The installer cannot continue safely.');
 end;
 
 procedure AddFirewallRule;
@@ -232,7 +232,7 @@ var
   ScriptText: String;
   ResultCode: Integer;
 begin
-  ScriptPath := ExpandConstant('{tmp}\CampusGuardFirewall.ps1');
+  ScriptPath := ExpandConstant('{tmp}\RetraFirewall.ps1');
   PowerShellPath := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
   ScriptText :=
     '$ErrorActionPreference = "Stop"' + #13#10 +
@@ -242,7 +242,7 @@ begin
     'exit $p.ExitCode' + #13#10;
   SaveStringToFile(ScriptPath, ScriptText, False);
   if (not Exec(PowerShellPath, '-NoProfile -ExecutionPolicy Bypass -File "' + ScriptPath + '"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then begin
-    MsgBox('Windows Firewall permission was not granted. CampusGuard will be returned to local-only listening mode.', mbInformation, MB_OK);
+    MsgBox('Windows Firewall permission was not granted. Retra will be returned to local-only listening mode.', mbInformation, MB_OK);
     ConfigureServer('127.0.0.1');
   end;
 end;
@@ -255,12 +255,12 @@ begin
   if CurStep <> ssPostInstall then
     exit;
 
-  AppExe := ExpandConstant('{app}\CampusGuard.exe');
+  AppExe := ExpandConstant('{app}\Retra.exe');
   ConfigureServer(GetServerHost(''));
   RegWriteStringValue(HKCU, 'Software\CampusGuard\Server', 'FootageDir', Trim(FootagePage.Values[0]));
 
   if (not Exec(AppExe, '--server-login', ExpandConstant('{app}'), SW_SHOW, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then begin
-    MsgBox('Sign-in was not completed. The server is installed but will not be started. Use the CampusGuard Server Sign In shortcut after your school account is approved.', mbInformation, MB_OK);
+    MsgBox('Sign-in was not completed. The server is installed but will not be started. Use the Retra Server Sign In shortcut after your school account is approved.', mbInformation, MB_OK);
     exit;
   end;
 
@@ -283,7 +283,7 @@ end;
 function InitializeUninstall: Boolean;
 begin
   DeleteServerData := MsgBox(
-    'Delete CampusGuard server settings, incidents, alerts, and the selected footage folder? This cannot be undone. Choose No to keep the data.',
+    'Delete Retra server settings, incidents, alerts, and the selected footage folder? This cannot be undone. Choose No to keep the data.',
     mbConfirmation,
     MB_YESNO or MB_DEFBUTTON2
   ) = IDYES;

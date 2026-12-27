@@ -1,11 +1,11 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """How many cameras can this machine read? Run it on the school's server before the pilot.
 
     python scripts/load_test_capture.py --streams 50 --fps 20 --size 1280x720
     python scripts/load_test_capture.py --streams 150 --video my_sub_stream_sample.mp4
 
 It plays a video file N times at once, paced like live cameras, through the same clip buffer
-CampusGuard uses (EvidenceRing), and prints CPU cores used and memory. Raise --streams until
+Retra uses (EvidenceRing), and prints CPU cores used and memory. Raise --streams until
 "keeping up" says NO. It does NOT run the AI model, so also watch the GPU during the real pilot.
 Needs ffmpeg on PATH only if you do not pass --video.
 """

@@ -1,5 +1,5 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
-"""Token-protected JSON/HTTP API of the CampusGuard server (standard library only)."""
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
+"""Token-protected JSON/HTTP API of the Retra server (standard library only)."""
 from __future__ import annotations
 
 import hmac
@@ -80,7 +80,7 @@ def _int_param(query: dict[str, list[str]], name: str, default: int, low: int, h
 
 
 class _Handler(BaseHTTPRequestHandler):
-    server_version = "CampusGuardServer"
+    server_version = "RetraServer"
     protocol_version = "HTTP/1.1"
 
     # -- plumbing -----------------------------------------------------

@@ -1,11 +1,11 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Self-update for the installed Windows build.
 
-The release workflow publishes ``CampusGuard-Setup.exe`` (an Inno Setup
+The release workflow publishes ``Retra-Setup.exe`` (an Inno Setup
 installer) plus ``checksum.txt`` to the rolling ``latest`` GitHub release.
 The app checks in the background after sign-in, downloads the installer,
 verifies its SHA-256, and — only if the user agrees — runs it silently. The
-installer closes CampusGuard, replaces the files and relaunches it.
+installer closes Retra, replaces the files and relaunches it.
 """
 
 from __future__ import annotations
@@ -21,10 +21,12 @@ from urllib.request import Request, urlopen
 
 from campusguard.build_info import BUILD_VERSION, GITHUB_REPOSITORY, RELEASE_TAG
 
-INSTALLER_ASSET = "CampusGuard-Setup.exe"
+INSTALLER_ASSET = "Retra-Setup.exe"
+# Releases also carry the installer under its old name so apps installed before the rename can still update.
+LEGACY_INSTALLER_ASSET = "CampusGuard-Setup.exe"
 CHECKSUM_ASSET = "checksum.txt"
 _API_URL = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases/tags/{RELEASE_TAG}"
-_USER_AGENT = "CampusGuard-Updater/2.0"
+_USER_AGENT = "Retra-Updater/2.0"
 _MIN_INSTALLER_BYTES = 1_000_000
 
 
@@ -70,7 +72,7 @@ def select_update(release: dict, current_version: str) -> dict | None:
     installer_url = None
     checksum_url = None
     for asset in release.get("assets", []):
-        if asset.get("name") == INSTALLER_ASSET:
+        if asset.get("name") == INSTALLER_ASSET or (asset.get("name") == LEGACY_INSTALLER_ASSET and not installer_url):
             installer_url = asset.get("browser_download_url")
         elif asset.get("name") == CHECKSUM_ASSET:
             checksum_url = asset.get("browser_download_url")
@@ -82,7 +84,7 @@ def select_update(release: dict, current_version: str) -> dict | None:
 def check_for_update_detailed() -> tuple[dict | None, str]:
     """Return (update-or-None, plain-language result) for the UI and the log."""
     if BUILD_VERSION == "dev" or not getattr(sys, "frozen", False):
-        message = "Update checks only run in the installed CampusGuard app."
+        message = "Update checks only run in the installed Retra app."
         _log(f"update check skipped (version={BUILD_VERSION!r}, frozen={getattr(sys, 'frozen', False)})")
         return None, message
     try:
@@ -150,8 +152,8 @@ def archive_installer(installer: Path, version: str) -> None:
         number = _version_number(str(version))
         if number < 0:
             return
-        shutil.copy2(installer, folder / f"CampusGuard-Setup-{number}.exe")
-        kept = sorted(folder.glob("CampusGuard-Setup-*.exe"), key=lambda p: _version_number(p.stem.rsplit("-", 1)[-1]))
+        shutil.copy2(installer, folder / f"Retra-Setup-{number}.exe")
+        kept = sorted(folder.glob("Retra-Setup-*.exe"), key=lambda p: _version_number(p.stem.rsplit("-", 1)[-1]))
         for old in kept[:-3]:
             old.unlink(missing_ok=True)
         _log(f"installer for build {number} archived")
@@ -164,7 +166,7 @@ def rollback_candidate() -> tuple[int, Path] | None:
     try:
         current = _version_number(BUILD_VERSION)
         best: tuple[int, Path] | None = None
-        for path in _archive_dir().glob("CampusGuard-Setup-*.exe"):
+        for path in _archive_dir().glob("Retra-Setup-*.exe"):
             number = _version_number(path.stem.rsplit("-", 1)[-1])
             if 0 <= number < current and path.stat().st_size >= _MIN_INSTALLER_BYTES:
                 if best is None or number > best[0]:
@@ -213,7 +215,7 @@ def download_installer(url: str, checksum_url: str) -> Path | None:
         if len(expected) != 64:
             _log("download aborted: checksum.txt is not a SHA-256 value")
             return None
-        folder = Path(tempfile.gettempdir()) / "CampusGuardUpdate"
+        folder = Path(tempfile.gettempdir()) / "RetraUpdate"
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / INSTALLER_ASSET
         with _request(url, timeout=120) as response, target.open("wb") as output:

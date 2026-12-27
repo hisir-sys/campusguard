@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 """Phase 6: alert-only synchronisation between the servers of one school.
 
 Every server keeps detecting, recording and storing footage on its own. Servers
@@ -220,7 +220,7 @@ class PeerSync:
         if peer_id == self.facade.server_id:
             raise _PeerRejected(STATE_DISCONNECTED, "This address points back to this server.")
         if identity.get("school_id") != self.facade.school_id:
-            raise _PeerRejected(STATE_WRONG_SCHOOL, "That server belongs to a different CampusGuard school ID.")
+            raise _PeerRejected(STATE_WRONG_SCHOOL, "That server belongs to a different Retra school ID.")
         name = str(identity.get("server_name") or peer["name"])
         # Drop any placeholder row created while the peer was unreachable.
         for row in self.repository.list_peer_states():

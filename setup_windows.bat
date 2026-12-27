@@ -33,7 +33,7 @@ if errorlevel 1 (
 
 ".venv\Scripts\python.exe" main.py
 if errorlevel 1 (
-    echo CampusGuard exited with an error.
+    echo Retra exited with an error.
     pause
     exit /b 1
 )

@@ -34,5 +34,5 @@ def test_rollback_candidate(tmp_path, monkeypatch):
     monkeypatch.setattr(updater, "_archive_dir", lambda: tmp_path)
     monkeypatch.setattr(updater, "BUILD_VERSION", "10")
     for n in (7, 9, 11):
-        (tmp_path / f"CampusGuard-Setup-{n}.exe").write_bytes(b"x" * 1_100_000)
+        (tmp_path / f"Retra-Setup-{n}.exe").write_bytes(b"x" * 1_100_000)
     assert updater.rollback_candidate()[0] == 9

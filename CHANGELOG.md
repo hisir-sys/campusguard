@@ -1,4 +1,10 @@
-# CampusGuard Desktop — Update Notes
+# Retra Desktop — Update Notes
+
+## New name: Retra
+
+- CampusGuard is now **Retra** everywhere you see it: the app, installer, shortcuts, start-up entry, window titles, alerts, reports and documentation. The installer is `Retra-Setup.exe`.
+- Nothing is lost on update: settings, incidents, footage, saved camera passwords and sign-in stay where they were. The update replaces the old shortcuts and the old start-up entry automatically.
+- The release also keeps a `CampusGuard-Setup.exe` copy so copies installed before the rename can still update themselves.
 
 ## Fewer false alarms in a rush or mass movement
 
@@ -108,7 +114,7 @@
 
 - **Silent test mode** (Settings > Phone alerts): the app detects and records everything but sends no pop-up, sound, phone alert or phone push. Run it for the first week or two at a school to see how many false alarms there would have been before anyone is bothered. **What did silent mode catch?** shows the count, the busiest cameras and hours, and how many you marked as false alarms.
 - **Relaxed hours per camera** (camera form): between two times (a gym during sports period, assembly, recess) a detection is still recorded with its clip but graded Low, and nobody is alerted. Also settable over the server API (`relaxed_start`, `relaxed_end`).
-- **Stays awake:** Windows is asked not to sleep while CampusGuard runs (setting "Stay awake", on by default). A laptop with the lid closed can still sleep depending on its power plan: set "When I close the lid: Do nothing".
+- **Stays awake:** Windows is asked not to sleep while Retra runs (setting "Stay awake", on by default). A laptop with the lid closed can still sleep depending on its power plan: set "When I close the lid: Do nothing".
 - **The account's alert numbers are now used.** Numbers saved on the website account are filled into "Alert numbers" when this PC has none, and updated when you save them in Your account.
 - The website no longer sends a phone push for an incident held back by silent mode or relaxed hours.
 - Tested with fakes only (rules, storage, sync payload); not yet on real cameras.

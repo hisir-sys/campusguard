@@ -1,4 +1,4 @@
-# Copyright (c) 2026 CampusGuard. All rights reserved. Proprietary and confidential; see LICENSE.
+# Copyright (c) 2026 Retra. All rights reserved. Proprietary and confidential; see LICENSE.
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,7 +32,7 @@ MODEL_MANIFESTS: dict[str, ModelManifest] = {
     "stella4_xs": ModelManifest(
         key="stella4_xs",
         name="Stella4 XS v2",
-        description="CampusGuard's own X3D-XS fight classifier: about 3 million parameters, runs on a plain CPU.",
+        description="Retra's own X3D-XS fight classifier: about 3 million parameters, runs on a plain CPU.",
         architecture="x3d_xs_onnx",
         path_setting="stella4_xs_model_path",
         class_labels=("noFight", "fight"),
