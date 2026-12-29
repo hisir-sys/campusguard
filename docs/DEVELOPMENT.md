@@ -7,7 +7,7 @@ Setup, configuration and internals for people running Retra from source.
 - Windows 10 or 11, 64-bit
 - Python 3.14, 64-bit (install from python.org and enable the Python Launcher)
 - An external USB, RTSP, HTTP/MJPEG, or IP camera source that OpenCV can open
-- Model weights: `models/stella4_xs_v2.onnx` (Stella4 XS v2, with its `.pt` source weights and an OpenVINO copy) is in the repo; add `yolo11n.pt` and `yolo11n-pose.pt` yourself
+- Model weights: `models/stella4_xs_v3.int8.onnx` (Stella4 XS v3, int8) is in the repo; add `yolo11n.pt` and `yolo11n-pose.pt` yourself
 
 ## Install and run (developers)
 
@@ -68,7 +68,7 @@ Select local files under **Settings → Model Files**:
 
 - **Person detector:** an Ultralytics YOLO detection checkpoint with COCO person class `0` (normally `models/yolo11n.pt`)
 - **Pose estimator:** an Ultralytics YOLO Pose checkpoint, 17-keypoint COCO layout (normally `models/yolo11n-pose.pt`)
-- **Fight classifier:** **Stella4 XS v2**, `models/stella4_xs_v2.onnx` (run by ONNX Runtime on the CPU). X3D-XS, about 3 million parameters, classes `noFight` / `fight` (fight = class 1). 4 RGB frames 0.4 s apart, each squashed to 160x160, normalised `(x/255 - 0.45) / 0.225`. Rebuild the ONNX from the `.pt` with `scripts/export_stella4_xs.py`.
+- **Fight classifier:** **Stella4 XS v3**, `models/stella4_xs_v3.int8.onnx` (run by ONNX Runtime on the CPU). X3D-XS, about 3 million parameters, classes `noFight` / `fight` (fight = class 1). 8 RGB frames 0.4 s apart, each squashed to 160x160, normalised `(x/255 - 0.45) / 0.225`.
 
 The app starts without the YOLO weights. Missing or incompatible files are reported in the AI Engine and Settings pages, and a missing model never produces simulated output. Incidents are created only after Stella4 returns a stable above-threshold result.
 

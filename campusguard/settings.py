@@ -60,7 +60,7 @@ class AppSettings:
     theme: str = "dark"
     detector_model_path: str = "models/yolo11n.pt"
     pose_model_path: str = "models/yolo11n-pose.pt"
-    stella4_xs_model_path: str = "models/stella4_xs_v2.onnx"
+    stella4_xs_model_path: str = "models/stella4_xs_v3.int8.onnx"
     violence_model: str = "stella4_xs"
     device: str = "auto"
     fight_positive_class: int = 0
@@ -126,7 +126,7 @@ class AppSettings:
             theme=candidate.theme if candidate.theme in {"dark", "light"} else "dark",
             detector_model_path=str(candidate.detector_model_path),
             pose_model_path=str(candidate.pose_model_path),
-            stella4_xs_model_path=str(candidate.stella4_xs_model_path),
+            stella4_xs_model_path=(lambda v: "models/stella4_xs_v3.int8.onnx" if "stella4_xs_v2" in v else v)(str(candidate.stella4_xs_model_path)),
             # Any of the registered detection models; anything else falls back to the default.
             violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS else "stella4_xs")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
             device=candidate.device if candidate.device in {"auto", "cpu", "cuda"} else "auto",

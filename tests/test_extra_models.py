@@ -14,7 +14,7 @@ from campusguard.model_adapters import get_model_input_adapter
 from campusguard.model_registry import MODEL_PROFILES, VideoClassifier
 from campusguard.settings import AppSettings
 
-MODEL_FILE = str(Path(__file__).resolve().parents[1] / "models" / "stella4_xs_v2.onnx")
+MODEL_FILE = str(Path(__file__).resolve().parents[1] / "models" / "stella4_xs_v3.int8.onnx")
 SPAN = get_model_input_adapter("stella4_xs").span_frames
 
 
@@ -52,17 +52,17 @@ class ExtraModelTests(unittest.TestCase):
 
     def test_input_contract(self):
         adapter = get_model_input_adapter("stella4_xs")
-        self.assertEqual((adapter.clip_length, adapter.frame_step, adapter.input_size), (4, 6, (160, 160)))
-        self.assertEqual(adapter.span_frames, 19)           # 4 frames, 6 apart: the newest 19 frames
+        self.assertEqual((adapter.clip_length, adapter.frame_step, adapter.input_size), (8, 6, (160, 160)))
+        self.assertEqual(adapter.span_frames, 43)           # 8 frames, 6 apart: the newest 43 frames
         tensor = adapter.prepare(frames(SPAN), torch.device("cpu"))
-        self.assertEqual(tuple(tensor.shape), (1, 3, 4, 160, 160))
+        self.assertEqual(tuple(tensor.shape), (1, 3, 8, 160, 160))
 
     def test_prepare_uses_the_newest_frame_and_the_right_normalisation(self):
         adapter = get_model_input_adapter("stella4_xs")
-        clip = [np.full((90, 160, 3), 10 * i, np.uint8) for i in range(SPAN)]      # frame i has value 10*i
+        clip = [np.full((90, 160, 3), 5 * i, np.uint8) for i in range(SPAN)]       # frame i has value 5*i
         tensor = adapter.prepare(clip, torch.device("cpu"))
-        for slot, index in enumerate((0, 6, 12, 18)):
-            expected = (10 * index / 255.0 - 0.45) / 0.225
+        for slot, index in enumerate(range(0, 43, 6)):
+            expected = (5 * index / 255.0 - 0.45) / 0.225
             self.assertAlmostEqual(float(tensor[0, 0, slot, 0, 0]), expected, places=4)
 
     def test_clip_buffer_keeps_full_frames_for_this_model(self):
@@ -195,7 +195,7 @@ class PerCameraModelTests(unittest.TestCase):
         own_a.externally_fed = True
         seen = []
         own_a._classify_clip = lambda clip: seen.append(len(clip)) or ("FIGHT DETECTED", 0.9)
-        for i in range(40):
+        for i in range(70):
             own_a.buffer_frame(frames(1)[0], timestamp=i / 15.0)
         settle(own_a)
         self.assertTrue(seen and seen[0] == SPAN)

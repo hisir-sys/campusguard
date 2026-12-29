@@ -125,12 +125,12 @@ class ModelInputAdapter:
 MODEL_INPUT_ADAPTERS: dict[str, ModelInputAdapter] = {
     "stella4_xs": ModelInputAdapter(
         key="stella4_xs",
-        clip_length=4,
+        clip_length=8,
         input_size=(160, 160),
         mean=(0.45, 0.45, 0.45),
         std=(0.225, 0.225, 0.225),
-        notes="X3D-XS: 4 RGB frames, 0.4 s apart (every 6th frame of a 15 fps grid), each squashed to 160x160, "
-              "(x/255 - 0.45) / 0.225. The spacing was chosen by scoring the school's fight and calm clips.",
+        notes="X3D-XS v3: 8 RGB frames, 0.4 s apart (every 6th frame of a 15 fps grid, so about 2.9 s of video), each squashed to 160x160, "
+              "(x/255 - 0.45) / 0.225. Spacing chosen by scoring the school's fight and calm clips.",
         frame_step=6,
         time_grid_fps=15.0,
         check_every=8,

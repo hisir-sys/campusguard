@@ -22,7 +22,7 @@ class SettingsTests(unittest.TestCase):
     def test_one_model_is_registered(self):
         self.assertEqual(set(MODEL_PROFILES), {"stella4_xs"})
         self.assertEqual(set(MODEL_INPUT_ADAPTERS), {"stella4_xs"})
-        self.assertEqual(MODEL_PROFILES["stella4_xs"].name, "Stella4 XS v2")
+        self.assertEqual(MODEL_PROFILES["stella4_xs"].name, "Stella4 XS v3")
         from campusguard.settings import VIOLENCE_MODEL_KEYS
         self.assertEqual(set(VIOLENCE_MODEL_KEYS), set(MODEL_PROFILES))
 
@@ -40,7 +40,7 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(profile.class_labels, ("noFight", "fight"))
         self.assertTrue(profile.semantic_verified)
         adapter = MODEL_INPUT_ADAPTERS["stella4_xs"]
-        self.assertEqual(adapter.clip_length, 4)
+        self.assertEqual(adapter.clip_length, 8)
         self.assertEqual(adapter.input_size, (160, 160))
         self.assertEqual(adapter.mean, (0.45, 0.45, 0.45))
         self.assertEqual(adapter.std, (0.225, 0.225, 0.225))
@@ -49,11 +49,11 @@ class SettingsTests(unittest.TestCase):
         adapter = MODEL_INPUT_ADAPTERS["stella4_xs"]
         frames = [np.zeros((80, 120, 3), dtype=np.uint8) for _ in range(adapter.span_frames)]
         prepared = adapter.prepare(frames, __import__("torch").device("cpu"))
-        self.assertEqual(tuple(prepared.shape), (1, 3, 4, 160, 160))
+        self.assertEqual(tuple(prepared.shape), (1, 3, 8, 160, 160))
 
     def test_model_defaults_are_portable(self):
         settings = AppSettings()
-        self.assertEqual(settings.stella4_xs_model_path, "models/stella4_xs_v2.onnx")
+        self.assertEqual(settings.stella4_xs_model_path, "models/stella4_xs_v3.int8.onnx")
         self.assertTrue((Path(__file__).resolve().parents[1] / settings.stella4_xs_model_path).is_file())
 
 

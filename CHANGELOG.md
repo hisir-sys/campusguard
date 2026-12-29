@@ -1,5 +1,11 @@
 # Retra Desktop — Update Notes
 
+## Fight model updated: Stella4 XS v3
+
+- The fight model is now **Stella4 XS v3** (int8, about 4 MB, CPU only). It looks at 8 frames 0.4 s apart, about 2.9 seconds of video, instead of 4. On the school's two test clips the fight clip peaks at 1.00 and the calm clip never goes above 0.19.
+- The v2 files were removed. A saved setting that points at v2 switches to v3 automatically. Alert rules and thresholds are unchanged.
+- Only the int8 file could be used: the float32 `.onnx` came without its weights data file, so it is not included.
+
 ## New name: Retra
 
 - CampusGuard is now **Retra** everywhere you see it: the app, installer, shortcuts, start-up entry, window titles, alerts, reports and documentation. The installer is `Retra-Setup.exe`.

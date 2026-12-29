@@ -65,7 +65,7 @@ def incidents(scores: list[float], threshold: float, confirm: int) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("videos", nargs="+", type=Path)
-    parser.add_argument("--model", type=Path, default=ROOT / "models" / "stella4_xs_v2.onnx")
+    parser.add_argument("--model", type=Path, default=ROOT / "models" / "stella4_xs_v3.int8.onnx")
     parser.add_argument("--calm", action="store_true", help="the video has NO fight: report false alarms per hour")
     args = parser.parse_args()
     confirm = AppSettings().alert_confirm_predictions

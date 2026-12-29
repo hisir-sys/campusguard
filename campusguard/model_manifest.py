@@ -31,18 +31,18 @@ class ModelManifest:
 MODEL_MANIFESTS: dict[str, ModelManifest] = {
     "stella4_xs": ModelManifest(
         key="stella4_xs",
-        name="Stella4 XS v2",
+        name="Stella4 XS v3",
         description="Retra's own X3D-XS fight classifier: about 3 million parameters, runs on a plain CPU.",
         architecture="x3d_xs_onnx",
         path_setting="stella4_xs_model_path",
         class_labels=("noFight", "fight"),
         fight_class=1,
-        preprocessing="RGB, 4 frames 0.4 s apart, squashed to 160x160; (x/255 - 0.45) / 0.225",
+        preprocessing="RGB, 8 frames 0.4 s apart, squashed to 160x160; (x/255 - 0.45) / 0.225",
         semantic_status="verified",
         source_note=(
-            "Trained by the owner on 5,030 clips (2,515 fight / 2,515 non-fight), 99.2% validation accuracy as "
-            "reported from training. Weights file models/stella4_xs_v2.pt; models/stella4_xs_v2.onnx is the same "
-            "network exported (outputs match to 6e-8). Frame spacing measured on the school test clips."
+            "Trained by the owner (X3D-XS, about 3 million parameters, 8 frames per clip). The app runs the int8 "
+            "ONNX file models/stella4_xs_v3.int8.onnx. Frame spacing chosen on the school test clips: fight clip "
+            "peaks at 1.00, calm clip stays at 0.19 or lower."
         ),
     ),
 }
