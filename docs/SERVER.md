@@ -94,7 +94,7 @@ Cameras are opened a few at a time at start-up, reconnect automatically with bac
 - **Camera groups** and a "needs attention" filter on the Cameras page.
 - **Trend report** (HTML) from Settings or Ctrl+K: incidents per day, hour and camera, false-alarm rate.
 - **Supervisor PIN**: required before deleting footage or history. This is an approval step, not encryption; use BitLocker for disk encryption.
-- **GPU decode** option and `scripts/export_models.py` (ONNX / TensorRT).
+- **GPU decode** option.
 - **Update rollback**: the last installers are kept; Ctrl+K, "Roll back to previous version".
 - Server API: `POST /api/v1/cameras/{id}/sensitivity`.
 

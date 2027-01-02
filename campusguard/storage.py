@@ -23,6 +23,13 @@ def application_data_dir() -> Path:
     return Path.home() / "AppData" / "Roaming" / "CampusGuard"
 
 
+def _csv_safe(value):
+    """A camera name such as "=HYPERLINK(...)" must stay text when the report is opened in Excel."""
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + value
+    return value
+
+
 class Repository:
     """SQLite-backed storage for cameras, incidents, alerts, notifications, and settings."""
 
@@ -556,18 +563,18 @@ class Repository:
             writer.writerow(["incident_id", "camera", "camera_id", "time_utc", "event", "confidence_percent",
                              "severity", "status", "clip", "clip_sha256", "clip_integrity"])
             for row in rows:
-                writer.writerow([
+                writer.writerow([_csv_safe(cell) for cell in [
                     row["public_id"], row["camera_name"], row["camera_id"], row["happened_at"], row["event"],
                     f"{float(row['confidence']) * 100:.1f}", row["severity"], row["status"],
                     Path(row["footage_path"]).name if row.get("footage_path") else "",
                     row.get("footage_sha256") or "", self.footage_integrity(row),
-                ])
+                ]])
         if audit_path is not None:
             with open(audit_path, "w", newline="", encoding="utf-8-sig") as handle:
                 writer = csv.writer(handle)
                 writer.writerow(["time_utc", "action", "target", "detail"])
                 for row in reversed(self.list_audit(limit=100000)):
-                    writer.writerow([row["at"], row["action"], row["target"], row["detail"]])
+                    writer.writerow([_csv_safe(row[key]) for key in ("at", "action", "target", "detail")])
         self.log_audit("export_report", str(Path(incidents_path).name), f"{len(rows)} incidents")
         return len(rows)
 
