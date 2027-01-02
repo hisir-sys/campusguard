@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
 )
 
+from campusguard import model_auto
+from campusguard.model_manifest import MODEL_MANIFESTS
 from campusguard.settings import CameraConfig, CameraStats
 from campusguard.storage import Repository
 from campusguard.ui.common import CameraPreview
@@ -460,6 +462,17 @@ class DashboardPage(QWidget):
             return "NOT READY", "bad"
         return "READY", "good"
 
+    @staticmethod
+    def _model_text(settings) -> str:
+        key = getattr(settings, "violence_model", "stella4_xs")
+        if key == model_auto.AUTO_KEY:
+            choice = model_auto.last_choice
+            if choice is None:
+                return "Auto"
+            return f"Auto: {MODEL_MANIFESTS[choice.key].name}"
+        manifest = MODEL_MANIFESTS.get(key)
+        return manifest.name if manifest else "Stella4 XS"
+
     def _refresh_engine(self) -> None:
         settings = self._settings
         if settings is None:
@@ -469,7 +482,7 @@ class DashboardPage(QWidget):
         self.engine_headline.setText(f"Watching {watching} camera{'' if watching == 1 else 's'}")
         device = self._device_text or str(getattr(settings, "device", "auto")).upper()
         self.engine_sub.setText(f"{status.capitalize()} · {device}")
-        self.engine_values["violence_model"].setText("Stella4 XS")
+        self.engine_values["violence_model"].setText(self._model_text(settings))
         self.engine_values["device"].setText(device)
         self.engine_values["status"].setText(status)
         self.orb.set_running(status in {"ACTIVE", "READY", "PARTIAL"})

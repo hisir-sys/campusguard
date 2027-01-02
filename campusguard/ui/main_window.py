@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from campusguard import system_health
+from campusguard import model_auto
 from campusguard.alert_policy import decide
 from campusguard.camera_notices import OPERATOR_STOP_MESSAGE, describe_problems, is_problem
 
@@ -673,9 +674,14 @@ class MainWindow(QMainWindow):
                     f"AI engine unavailable: {error}",
                 )
 
+    def _tell_auto_model_camera_count(self) -> None:
+        """The "Auto" detection model sizes its choice to the number of cameras being analysed."""
+        model_auto.set_camera_count(sum(1 for camera in self.cameras.values() if camera.ai_enabled))
+
     def _start_cameras(self) -> None:
         if self.camera_manager is None:
             return
+        self._tell_auto_model_camera_count()
         for camera in self.cameras.values():
             try:
                 self.camera_manager.start_camera(camera)
@@ -2468,6 +2474,7 @@ class MainWindow(QMainWindow):
         self._toast("Sample alert only. Nothing was saved and nobody was notified.", 5000)
 
     def _sync_cameras(self) -> None:
+        self._tell_auto_model_camera_count()
         cameras = list(self.cameras.values())
         self.dashboard.sync_cameras(cameras)
         self.camera_page.sync_cameras(cameras, self.camera_stats)

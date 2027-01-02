@@ -42,7 +42,7 @@ def _seconds(value: Any, default: float, low: float, high: float) -> float:
 
 START_PAGES = ("dashboard", "cameras", "incidents", "alerts")
 # Keep in step with MODEL_PROFILES (a test checks this); not imported here so settings stay light.
-VIOLENCE_MODEL_KEYS = ("stella4_xs",)
+VIOLENCE_MODEL_KEYS = ("stella4_xs", "stella4_xs_8f", "stella4_xs_16f")
 # Models removed from the app. A saved setting that still names one moves to its replacement.
 RETIRED_VIOLENCE_MODELS = {"slowfast": "stella4_xs", "r2plus1d": "stella4_xs", "fdsc_mc3": "stella4_xs"}
 
@@ -61,7 +61,9 @@ class AppSettings:
     detector_model_path: str = "models/yolo11n.pt"
     pose_model_path: str = "models/yolo11n-pose.pt"
     stella4_xs_model_path: str = "models/stella4_xs_v3.int8.onnx"
-    violence_model: str = "stella4_xs"
+    stella4_xs_8f_model_path: str = "models/stella4_xs_8f_10k.int8.onnx"
+    stella4_xs_16f_model_path: str = "models/stella4_xs_16f_10k.int8.onnx"
+    violence_model: str = "stella4_xs"    # or "auto": see campusguard/model_auto.py
     device: str = "auto"
     fight_positive_class: int = 0
     connection_mode: str = "local"
@@ -127,8 +129,10 @@ class AppSettings:
             detector_model_path=str(candidate.detector_model_path),
             pose_model_path=str(candidate.pose_model_path),
             stella4_xs_model_path=(lambda v: "models/stella4_xs_v3.int8.onnx" if "stella4_xs_v2" in v else v)(str(candidate.stella4_xs_model_path)),
+            stella4_xs_8f_model_path=str(candidate.stella4_xs_8f_model_path),
+            stella4_xs_16f_model_path=str(candidate.stella4_xs_16f_model_path),
             # Any of the registered detection models; anything else falls back to the default.
-            violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS else "stella4_xs")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
+            violence_model=(lambda m: m if m in VIOLENCE_MODEL_KEYS or m == "auto" else "stella4_xs")(RETIRED_VIOLENCE_MODELS.get(candidate.violence_model, candidate.violence_model)),
             device=candidate.device if candidate.device in {"auto", "cpu", "cuda"} else "auto",
             fight_positive_class=0 if int(candidate.fight_positive_class) == 0 else 1,
             connection_mode=candidate.connection_mode if candidate.connection_mode in {"local", "server"} else "local",

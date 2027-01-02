@@ -19,9 +19,10 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(severity_for(0.949), "HIGH")
         self.assertEqual(severity_for(0.95), "CRITICAL")
 
-    def test_one_model_is_registered(self):
-        self.assertEqual(set(MODEL_PROFILES), {"stella4_xs"})
-        self.assertEqual(set(MODEL_INPUT_ADAPTERS), {"stella4_xs"})
+    def test_registered_models(self):
+        keys = {"stella4_xs", "stella4_xs_8f", "stella4_xs_16f"}
+        self.assertEqual(set(MODEL_PROFILES), keys)
+        self.assertEqual(set(MODEL_INPUT_ADAPTERS), keys)
         self.assertEqual(MODEL_PROFILES["stella4_xs"].name, "Stella4 XS v3")
         from campusguard.settings import VIOLENCE_MODEL_KEYS
         self.assertEqual(set(VIOLENCE_MODEL_KEYS), set(MODEL_PROFILES))

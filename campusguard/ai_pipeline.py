@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 import torch
 
+from campusguard import model_auto
 from campusguard.engine.batching import BatchRunner
 from campusguard.model_paths import with_aliases
 from campusguard.storage import application_data_dir
@@ -359,6 +360,8 @@ class VisionPipeline:
             normalized.detector_model_path != self.settings.detector_model_path
             or normalized.pose_model_path != self.settings.pose_model_path
             or normalized.stella4_xs_model_path != self.settings.stella4_xs_model_path
+            or normalized.stella4_xs_8f_model_path != self.settings.stella4_xs_8f_model_path
+            or normalized.stella4_xs_16f_model_path != self.settings.stella4_xs_16f_model_path
             or normalized.device != self.settings.device
             or normalized.per_camera_model != self.settings.per_camera_model
         )
@@ -408,7 +411,20 @@ class VisionPipeline:
     @property
     def selected_model_key(self) -> str:
         key = self.settings.violence_model
+        if key == model_auto.AUTO_KEY:
+            return getattr(self, "_auto_key", model_auto.FALLBACK_KEY)
         return key if key in MODEL_PROFILES else "stella4_xs"
+
+    def _choose_auto_model(self, settings: AppSettings) -> str:
+        paths = {}
+        for key, profile in MODEL_PROFILES.items():
+            raw = Path(getattr(settings, profile.path_setting))
+            paths[key] = resolve_model_path(str(raw))
+        choice = model_auto.resolve(paths)
+        if choice is None:
+            return model_auto.FALLBACK_KEY
+        self.status("fight", choice.describe(MODEL_PROFILES[choice.key].name))
+        return choice.key
 
     @staticmethod
     def model_display_name(key: str) -> str:
@@ -433,7 +449,9 @@ class VisionPipeline:
 
         self.classifiers.clear()
 
-        selected_key = settings.violence_model if settings.violence_model in MODEL_PROFILES else "stella4_xs"
+        if settings.violence_model == model_auto.AUTO_KEY:
+            self._auto_key = self._choose_auto_model(settings)
+        selected_key = self.selected_model_key
         profile = MODEL_PROFILES[selected_key]
         self.classifiers[selected_key] = VideoClassifier(
             profile,
@@ -724,7 +742,7 @@ class VisionPipeline:
             annotated,
             state or self.last_state,
             confidence if confidence is not None else self.last_confidence,
-            self.settings.violence_model,
+            self.selected_model_key,
         )
         return annotated
 
@@ -1118,7 +1136,7 @@ class VisionPipeline:
         # YOLO person-detection confidence (which caused misleading values such
         # as 89% to appear repeatedly).
         if state in {"FIGHT DETECTED", "POSSIBLE ALTERCATION"}:
-            if self.settings.violence_model in MODEL_PROFILES:
+            if self.selected_model_key in MODEL_PROFILES:
                 involved_ids.update(person.track_id for person in people)
             elif not involved_ids and pair_ids:
                 involved_ids.update(track_id for pair in pair_ids for track_id in pair)
@@ -1131,7 +1149,7 @@ class VisionPipeline:
         for person in people:
             person.involved = person.track_id in involved_ids
             if person.involved:
-                if self.settings.violence_model in MODEL_PROFILES:
+                if self.selected_model_key in MODEL_PROFILES:
                     # Scene-level Stella4 confidence: exactly the same value
                     # reported by the fight classifier/UI.
                     person.violence_confidence = confidence

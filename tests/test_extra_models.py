@@ -39,7 +39,7 @@ def make_classifier(private: bool = False, path: str = MODEL_FILE) -> VideoClass
 
 
 class ExtraModelTests(unittest.TestCase):
-    def test_only_stella4_is_offered_and_old_names_move_to_it(self):
+    def test_old_names_move_to_stella4(self):
         self.assertEqual(AppSettings.from_dict({"violence_model": "stella4_xs"}).violence_model, "stella4_xs")
         for old in ("fdsc_mc3", "r2plus1d", "slowfast", "nope", ""):
             self.assertEqual(AppSettings.from_dict({"violence_model": old}).violence_model, "stella4_xs")
@@ -65,10 +65,13 @@ class ExtraModelTests(unittest.TestCase):
             expected = (5 * index / 255.0 - 0.45) / 0.225
             self.assertAlmostEqual(float(tensor[0, 0, slot, 0, 0]), expected, places=4)
 
-    def test_clip_buffer_keeps_full_frames_for_this_model(self):
+    def test_clip_buffer_keeps_small_frames_that_give_the_same_input(self):
         adapter = get_model_input_adapter("stella4_xs")
-        big = np.zeros((1080, 1920, 3), dtype=np.uint8)
-        self.assertEqual(adapter.shrink(big).shape, big.shape)
+        clip = frames(SPAN)
+        small = [adapter.shrink(frame) for frame in clip]
+        self.assertEqual(small[0].shape, (160, 160, 3))
+        cpu = torch.device("cpu")
+        self.assertTrue(torch.equal(adapter.prepare(small, cpu), adapter.prepare(clip, cpu)))
 
     def test_loads_the_shipped_onnx_and_predicts(self):
         classifier = make_classifier()

@@ -45,9 +45,11 @@ class ModelInputAdapter:
         return max(8, self.span_frames // 2) if self.frame_step > 1 else 8
 
     def shrink(self, frame: np.ndarray) -> np.ndarray:
-        """Copy of a frame for the clip buffer. Newer models keep only a small version so 64 buffered
-        frames of a 1080p camera do not cost hundreds of megabytes."""
+        """Small copy of a frame for the clip buffer, so dozens of buffered frames of a 1080p camera
+        do not cost hundreds of megabytes. Resizing now gives the model the same pixels as later."""
         if self.resize_short_side is None:
+            if self.resize_size is None:
+                return cv2.resize(frame, self.input_size, interpolation=cv2.INTER_AREA)
             return frame.copy()
         height, width = frame.shape[:2]
         scale = self.resize_short_side / min(height, width)
@@ -132,6 +134,28 @@ MODEL_INPUT_ADAPTERS: dict[str, ModelInputAdapter] = {
         notes="X3D-XS v3: 8 RGB frames, 0.4 s apart (every 6th frame of a 15 fps grid, so about 2.9 s of video), each squashed to 160x160, "
               "(x/255 - 0.45) / 0.225. Spacing chosen by scoring the school's fight and calm clips.",
         frame_step=6,
+        time_grid_fps=15.0,
+        check_every=8,
+    ),
+    "stella4_xs_8f": ModelInputAdapter(
+        key="stella4_xs_8f",
+        clip_length=8,
+        input_size=(160, 160),
+        mean=(0.45, 0.45, 0.45),
+        std=(0.225, 0.225, 0.225),
+        notes="X3D-XS 8-frame: every 5th frame of a 15 fps grid (about 2.3 s of video).",
+        frame_step=5,
+        time_grid_fps=15.0,
+        check_every=8,
+    ),
+    "stella4_xs_16f": ModelInputAdapter(
+        key="stella4_xs_16f",
+        clip_length=16,
+        input_size=(160, 160),
+        mean=(0.45, 0.45, 0.45),
+        std=(0.225, 0.225, 0.225),
+        notes="X3D-XS 16-frame: every 3rd frame of a 15 fps grid (about 3 s of video).",
+        frame_step=3,
         time_grid_fps=15.0,
         check_every=8,
     ),

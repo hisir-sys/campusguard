@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from campusguard import auth_config
+from campusguard import model_auto
 from campusguard.model_manifest import MODEL_MANIFESTS
 from campusguard.settings import START_PAGES, AppSettings
 from campusguard.ui.common import make_page_title
@@ -178,6 +179,7 @@ class SettingsPage(QWidget):
         self.device_status.setProperty("muted", True)
 
         self.model_input = QComboBox()
+        self.model_input.addItem("Auto (pick for this PC)", model_auto.AUTO_KEY)
         for manifest in MODEL_MANIFESTS.values():
             self.model_input.addItem(manifest.name, manifest.key)
         self.model_input.setCurrentIndex(max(0, self.model_input.findData(settings.violence_model)))
@@ -808,7 +810,16 @@ class SettingsPage(QWidget):
         self._emit_settings()
 
     def _show_model_note(self, *_args) -> None:
-        manifest = MODEL_MANIFESTS.get(str(self.model_input.currentData()))
+        selected = str(self.model_input.currentData())
+        if selected == model_auto.AUTO_KEY:
+            note = ("Retra times each model on this PC and picks one it can keep up with for all your cameras, "
+                    "leaving half of the processor free. Changing the model restarts detection.")
+            choice = model_auto.last_choice
+            if choice is not None and choice.key in MODEL_MANIFESTS:
+                note += "\n" + choice.describe(MODEL_MANIFESTS[choice.key].name)
+            self.model_label.setText(note)
+            return
+        manifest = MODEL_MANIFESTS.get(selected)
         if manifest is None:
             return
         path = getattr(self._initial_settings, manifest.path_setting, "")
